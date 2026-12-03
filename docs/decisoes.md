@@ -45,20 +45,3 @@ Documento de registro das decisões técnicas do **Sistema de Reserva de Salas e
 | `reserva` | `id_usuario` | `usuario(id_usuario)` | `ON DELETE RESTRICT` | Preserva o histórico de reservas e a integridade dos relatórios; usuários com histórico não devem ser excluídos fisicamente. |
 | `reserva` | `id_sala` | `sala(id_sala)` | `ON DELETE RESTRICT` | Impede excluir uma sala que possua reservas ativas ou histórico passado, protegendo os relatórios de ocupação. |
 | `log_reserva` | `id_reserva` | `reserva(id_reserva)` | `ON DELETE RESTRICT` | O cancelamento de reservas é lógico (`status = 'CANCELADA'`); bloquear deleção física preserva a trilha de auditoria. |
-
-*(Obs.: caso a dupla queira ajustar alguma política na revisão conjunta, basta alterar a FK correspondente no [01_schema.sql](../sql/01_schema.sql) e atualizar esta tabela.)*
-
----
-
-## 4. Alinhamento Sugerido para o Dia 2 (Contratos entre Pessoa A e Pessoa B)
-
-Para facilitar a integração paralela entre as tarefas do Dia 2:
-
-- **Pessoa A (funções e regra de negócio):**
-  - `criar_reserva(p_id_usuario INT, p_id_sala INT, p_data_inicio TIMESTAMPTZ, p_data_fim TIMESTAMPTZ) RETURNS INT` (retorna `id_reserva`)
-  - `cancelar_reserva(p_id_reserva INT, p_id_usuario INT DEFAULT NULL) RETURNS VOID` (altera `status` para `'CANCELADA'`)
-  - Trigger de regra de negócio (`BEFORE INSERT OR UPDATE` em `reserva`): ex. máximo de **3 reservas ativas futuras** por usuário e/ou duração máxima (a confirmar entre a dupla).
-- **Pessoa B (auditoria, cálculo e views):**
-  - Trigger de auditoria (`AFTER INSERT OR UPDATE` em `reserva`): grava em `log_reserva` usando `operacao_log` (`'CRIACAO'`, `'ALTERACAO'`, `'CANCELAMENTO'`).
-  - `taxa_ocupacao(p_id_sala INT, p_mes DATE) RETURNS NUMERIC`
-  - Views `v_agenda_dia` e `v_reservas_usuario`.
