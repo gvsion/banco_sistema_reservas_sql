@@ -1,6 +1,6 @@
 # Decisões de Modelagem e Arquitetura — Fase 1
 
-Documento de registro das decisões técnicas do **Sistema de Reserva de Salas e Laboratórios** (conforme cronograma do Dia 1), para manter o [01_schema.sql](../sql/01_schema.sql), o DER (`dbdiagram.io`) e as próximas etapas sincronizados entre a dupla.
+Documento de registro das decisões técnicas do **Sistema de Reserva de Salas e Laboratórios** (conforme cronograma do Dia 1), para manter o [schema.sql](../sql/schema.sql), o DER (`dbdiagram.io`) e as próximas etapas sincronizados entre a dupla.
 
 ---
 
