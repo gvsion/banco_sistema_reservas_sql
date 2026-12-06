@@ -2,7 +2,7 @@
 
 Projeto de banco de dados em **PostgreSQL** para gerenciamento de reservas de salas e laboratórios de uma instituição. A arquitetura segue o princípio de **banco como núcleo**: todas as regras de negócio, validações de conflito, auditoria e controle de acesso ficam no PostgreSQL (*constraints*, *triggers*, *functions*, *views* e *roles*), mantendo a aplicação apenas como uma "casca" sem uso de ORM.
 
-> **Status:** Em desenvolvimento (Modelagem, integridade declarativa, programação no banco, views, massa de dados >= 10k, concorrência e segurança com role `app_reservas` concluídas; consultas analíticas, índices/`EXPLAIN` e aplicação em andamento).
+> **Status:** Em desenvolvimento (Toda a camada PostgreSQL — modelagem, integridade, triggers, functions, views, seed >= 10k, 5 consultas analíticas, 2 índices, concorrência e role `app_reservas` — implementada; restam apenas registrar os números de `EXPLAIN ANALYZE` e implementar a aplicação casca em `app/`).
 
 ---
 
@@ -27,9 +27,9 @@ Projeto de banco de dados em **PostgreSQL** para gerenciamento de reservas de sa
 - [x] Views `v_agenda_dia` e `v_reservas_usuario` — [`sql/views_reserva.sql`](sql/views_reserva.sql)
 - [x] Materialized View de ocupação mensal (`mv_ocupacao_mensal` + índice único p/ `REFRESH CONCURRENTLY`) — [`sql/views_reserva.sql`](sql/views_reserva.sql)
 - [x] Registro de decisões técnicas das views e materialized view — [`docs/decisoes_views.md`](docs/decisoes_views.md)
-- [ ] 5 consultas analíticas documentadas (`JOIN`, `GROUP BY`/`HAVING`, subconsulta, CTE e *window function*)
+- [x] 5 consultas analíticas documentadas (`JOIN`, `GROUP BY`/`HAVING`, subconsulta, CTE e *window function*) — [`sql/consultas_analiticas.sql`](sql/consultas_analiticas.sql) e [`docs/consultas_analiticas.md`](docs/consultas_analiticas.md)
 - [x] Seed inicial (12 salas/labs, 8 recursos, 30 usuários) + população de >= 10.000 reservas via `generate_series`/`random()` — [`sql/seed_inicial.sql`](sql/seed_inicial.sql) e [`sql/seed_reservas.sql`](sql/seed_reservas.sql)
-- [ ] Criação de 2 índices com comparativo de `EXPLAIN ANALYZE` (antes e depois)
+- [ ] Criação de 2 índices com comparativo de `EXPLAIN ANALYZE` (antes e depois) *(scripts prontos em [`sql/indices.sql`](sql/indices.sql) e [`docs/explain_analyze.md`](docs/explain_analyze.md); aguardando coleta dos números no pgAdmin)*
 
 ### Transações, Concorrência e Segurança
 - [x] Roteiro e resultado da demonstração de concorrência com duas sessões simultâneas — [`docs/concorrencia.md`](docs/concorrencia.md)
@@ -139,10 +139,12 @@ erDiagram
 ├── app/                              # Aplicação cliente (a implementar, sem ORM)
 ├── docs/
 │   ├── concorrencia.md               # Roteiro e resultados da demonstração com 2 sessões simultâneas
+│   ├── consultas_analiticas.md       # Documentação das 5 consultas analíticas
 │   ├── decisoes.md                   # Decisões técnicas de modelagem e integridade (Fase 1)
 │   ├── decisoes_programacao.md       # Decisões técnicas de triggers e functions (Fase 2)
 │   ├── decisoes_seguranca_seed.md    # Decisões técnicas de seed (>= 10k) e role app_reservas
 │   ├── decisoes_views.md             # Decisões técnicas das views e materialized view (Fase 3)
+│   ├── explain_analyze.md            # Comparativo EXPLAIN (ANALYZE, BUFFERS) antes e depois dos 2 índices
 │   └── normalizacao_3fn.md           # Comprovação de conformidade com a 3FN
 ├── sql/
 │   ├── schema.sql                    # DDL: extensão btree_gist, ENUMs, tabelas e constraints
@@ -152,11 +154,13 @@ erDiagram
 │   ├── views_reserva.sql             # Views (v_agenda_dia, v_reservas_usuario) e mv_ocupacao_mensal
 │   ├── seed_inicial.sql              # Catálogo inicial: 12 salas/labs, 8 recursos, sala_recurso e 30 usuários
 │   ├── seed_reservas.sql             # Massa >= 10.000 reservas (generate_series/random) + refresh da MV
-│   └── roles.sql                     # Role app_reservas (EXECUTE nas functions, SELECT nas views, zero tabelas)
+│   ├── indices.sql                   # 2 índices B-tree de desempenho (composto + parcial) em reserva
+│   ├── roles.sql                     # Role app_reservas (EXECUTE nas functions, SELECT nas views, zero tabelas)
+│   └── consultas_analiticas.sql      # 5 consultas analíticas (JOIN, GROUP BY/HAVING, subconsulta, CTE, window)
 └── README.md
 ```
 
-> **Ordem de execução dos scripts em `sql/`:** `schema.sql` → `trigger_regras.sql` → `trigger_auditoria.sql` → `functions.sql` → `views_reserva.sql` → `seed_inicial.sql` → `seed_reservas.sql` → `roles.sql`.
+> **Ordem de execução dos scripts em `sql/`:** `schema.sql` → `trigger_regras.sql` → `trigger_auditoria.sql` → `functions.sql` → `views_reserva.sql` → `seed_inicial.sql` → `seed_reservas.sql` → `indices.sql` → `roles.sql` *(e `consultas_analiticas.sql` para leitura/relatórios)*.
 
 ---
 
