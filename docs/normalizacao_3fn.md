@@ -1,6 +1,6 @@
 # Justificativa de Normalização (3FN)
 
-Este documento comprova que o esquema relacional definido em [sql/01_schema.sql](../sql/01_schema.sql) para o **Sistema de Reserva de Salas e Laboratórios** atende integralmente à **Terceira Forma Normal (3FN)**.
+Este documento comprova que o esquema relacional definido em [sql/schema.sql](../sql/schema.sql) para o **Sistema de Reserva de Salas e Laboratórios** atende integralmente à **Terceira Forma Normal (3FN)**.
 
 ---
 
