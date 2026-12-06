@@ -2,7 +2,7 @@
 
 Projeto de banco de dados em **PostgreSQL** para gerenciamento de reservas de salas e laboratórios de uma instituição. A arquitetura segue o princípio de **banco como núcleo**: todas as regras de negócio, validações de conflito, auditoria e controle de acesso ficam no PostgreSQL (*constraints*, *triggers*, *functions*, *views* e *roles*), mantendo a aplicação apenas como uma "casca" sem uso de ORM.
 
-> **Status:** Em desenvolvimento (Modelagem, integridade declarativa e programação no banco concluídas; consultas, segurança e aplicação em andamento).
+> **Status:** Em desenvolvimento (Modelagem, integridade declarativa, programação no banco, views, massa de dados >= 10k, concorrência e segurança com role `app_reservas` concluídas; consultas analíticas, índices/`EXPLAIN` e aplicação em andamento).
 
 ---
 
@@ -28,12 +28,12 @@ Projeto de banco de dados em **PostgreSQL** para gerenciamento de reservas de sa
 - [x] Materialized View de ocupação mensal (`mv_ocupacao_mensal` + índice único p/ `REFRESH CONCURRENTLY`) — [`sql/views_reserva.sql`](sql/views_reserva.sql)
 - [x] Registro de decisões técnicas das views e materialized view — [`docs/decisoes_views.md`](docs/decisoes_views.md)
 - [ ] 5 consultas analíticas documentadas (`JOIN`, `GROUP BY`/`HAVING`, subconsulta, CTE e *window function*)
-- [ ] Seed inicial (salas, usuários e recursos) + população de >= 10.000 reservas via `generate_series`/`random()`
+- [x] Seed inicial (12 salas/labs, 8 recursos, 30 usuários) + população de >= 10.000 reservas via `generate_series`/`random()` — [`sql/seed_inicial.sql`](sql/seed_inicial.sql) e [`sql/seed_reservas.sql`](sql/seed_reservas.sql)
 - [ ] Criação de 2 índices com comparativo de `EXPLAIN ANALYZE` (antes e depois)
 
 ### Transações, Concorrência e Segurança
-- [ ] Roteiro e resultado da demonstração de concorrência com duas sessões simultâneas
-- [ ] Criação da role `app_reservas` com permissão restrita a `EXECUTE` nas functions e `SELECT` nas views (sem acesso direto às tabelas)
+- [x] Roteiro e resultado da demonstração de concorrência com duas sessões simultâneas — [`docs/concorrencia.md`](docs/concorrencia.md)
+- [x] Criação da role `app_reservas` com permissão restrita a `EXECUTE` nas functions e `SELECT` nas views (sem acesso direto às tabelas) — [`sql/roles.sql`](sql/roles.sql) e [`docs/decisoes_seguranca_seed.md`](docs/decisoes_seguranca_seed.md)
 
 ### Aplicação (Casca sem ORM)
 - [ ] Listar agenda de uma sala em um dia (consulta à view)
@@ -138,8 +138,10 @@ erDiagram
 .
 ├── app/                              # Aplicação cliente (a implementar, sem ORM)
 ├── docs/
+│   ├── concorrencia.md               # Roteiro e resultados da demonstração com 2 sessões simultâneas
 │   ├── decisoes.md                   # Decisões técnicas de modelagem e integridade (Fase 1)
 │   ├── decisoes_programacao.md       # Decisões técnicas de triggers e functions (Fase 2)
+│   ├── decisoes_seguranca_seed.md    # Decisões técnicas de seed (>= 10k) e role app_reservas
 │   ├── decisoes_views.md             # Decisões técnicas das views e materialized view (Fase 3)
 │   └── normalizacao_3fn.md           # Comprovação de conformidade com a 3FN
 ├── sql/
@@ -147,11 +149,14 @@ erDiagram
 │   ├── trigger_regras.sql            # Trigger BEFORE: regras de horário, limite futuro e imutabilidade
 │   ├── trigger_auditoria.sql         # Trigger AFTER: histórico automático em log_reserva
 │   ├── functions.sql                 # Functions da aplicação: criar_reserva, cancelar_reserva e taxa_ocupacao
-│   └── views_reserva.sql             # Views (v_agenda_dia, v_reservas_usuario) e mv_ocupacao_mensal
+│   ├── views_reserva.sql             # Views (v_agenda_dia, v_reservas_usuario) e mv_ocupacao_mensal
+│   ├── seed_inicial.sql              # Catálogo inicial: 12 salas/labs, 8 recursos, sala_recurso e 30 usuários
+│   ├── seed_reservas.sql             # Massa >= 10.000 reservas (generate_series/random) + refresh da MV
+│   └── roles.sql                     # Role app_reservas (EXECUTE nas functions, SELECT nas views, zero tabelas)
 └── README.md
 ```
 
-> **Ordem de execução dos scripts em `sql/`:** `schema.sql` → `trigger_regras.sql` → `trigger_auditoria.sql` → `functions.sql` → `views_reserva.sql`.
+> **Ordem de execução dos scripts em `sql/`:** `schema.sql` → `trigger_regras.sql` → `trigger_auditoria.sql` → `functions.sql` → `views_reserva.sql` → `seed_inicial.sql` → `seed_reservas.sql` → `roles.sql`.
 
 ---
 
@@ -161,3 +166,4 @@ erDiagram
 - **Integridade referencial:** `ON DELETE CASCADE` apenas em `sala_recurso(id_sala)` e `ON DELETE RESTRICT` nas demais chaves estrangeiras para preservar histórico de reservas, inventário de recursos e trilha de auditoria em `log_reserva`. Mais detalhes em [`docs/decisoes.md`](docs/decisoes.md).
 - **Normalização (3FN):** todas as tabelas estão normalizadas na Terceira Forma Normal, sem atributos multivalorados, dependências parciais ou transitivas. Detalhamento completo em [`docs/normalizacao_3fn.md`](docs/normalizacao_3fn.md).
 - **Programação no banco e regras de negócio:** triggers e functions `SECURITY DEFINER` garantem reservas em blocos múltiplos de 2h dentro do expediente (`08h–22h`, permitindo reservar até o dia inteiro `14h` se a sala estiver livre), limite de reservas ativas futuras por perfil (`3 ALUNO` / `5 PROFESSOR` com lock anti-*race condition*), validação de capacidade da sala, auditoria automática em `log_reserva` e cálculo mensal `taxa_ocupacao(sala, mes)` sobre `14h/dia`. Detalhamento completo em [`docs/decisoes_programacao.md`](docs/decisoes_programacao.md).
+- **Massa de dados e segurança (`app_reservas`):** geração reprodutível (`setseed`) de `>= 10.000` reservas históricas sem desabilitar triggers (com cancelamentos lógicos auditados e atualização de `mv_ocupacao_mensal`), combinada à role `app_reservas` restrita a `EXECUTE` nas 3 functions públicas e `SELECT` nas 3 views, bloqueando qualquer acesso direto às tabelas. Detalhes em [`docs/decisoes_seguranca_seed.md`](docs/decisoes_seguranca_seed.md) e [`docs/concorrencia.md`](docs/concorrencia.md).
