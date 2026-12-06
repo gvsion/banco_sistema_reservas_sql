@@ -157,10 +157,16 @@ erDiagram
 │   ├── indices.sql                   # 2 índices B-tree de desempenho (composto + parcial) em reserva
 │   ├── roles.sql                     # Role app_reservas (EXECUTE nas functions, SELECT nas views, zero tabelas)
 │   └── consultas_analiticas.sql      # 5 consultas analíticas (JOIN, GROUP BY/HAVING, subconsulta, CTE, window)
+├── test/                             # Suíte de testes automatizados (scripts SQL + pytest em Docker isolado)
+│   ├── docker-compose.test.yml       # Container PostgreSQL 18 isolado (porta 5433, tmpfs)
+│   ├── sql/                          # 5 módulos SQL puros (BEGIN/ROLLBACK, rodáveis também no pgAdmin)
+│   └── test_*.py                     # Testes de concorrência real, login app_reservas, analíticas e EXPLAIN
 └── README.md
 ```
 
 > **Ordem de execução dos scripts em `sql/`:** `schema.sql` → `trigger_regras.sql` → `trigger_auditoria.sql` → `functions.sql` → `views_reserva.sql` → `seed_inicial.sql` → `seed_reservas.sql` → `indices.sql` → `roles.sql` *(e `consultas_analiticas.sql` para leitura/relatórios)*.
+>
+> **Execução dos testes automatizados (Docker isolado na porta 5433):** `pytest test -v` — detalhes em [`test/README.md`](test/README.md).
 
 ---
 
