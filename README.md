@@ -2,7 +2,7 @@
 
 Projeto de banco de dados em **PostgreSQL** para gerenciamento de reservas de salas e laboratórios de uma instituição. A arquitetura segue o princípio de **banco como núcleo**: todas as regras de negócio, validações de conflito, auditoria e controle de acesso ficam no PostgreSQL (*constraints*, *triggers*, *functions*, *views* e *roles*), mantendo a aplicação apenas como uma "casca" sem uso de ORM.
 
-> **Status:** Em desenvolvimento (Toda a camada PostgreSQL — modelagem, integridade, triggers, functions, views, seed >= 10k, 5 consultas analíticas, 2 índices, concorrência e role `app_reservas` — implementada; restam apenas registrar os números de `EXPLAIN ANALYZE` e implementar a aplicação casca em `app/`).
+> **Status:** Em fase final (Toda a camada PostgreSQL — modelagem, integridade, triggers, functions, views, seed >= 10k, 5 consultas analíticas, 2 índices, concorrência e role `app_reservas` — e a aplicação web casca sem ORM em `app/` estão implementadas; resta apenas registrar os números de `EXPLAIN ANALYZE` coletados no pgAdmin).
 
 ---
 
@@ -36,10 +36,10 @@ Projeto de banco de dados em **PostgreSQL** para gerenciamento de reservas de sa
 - [x] Criação da role `app_reservas` com permissão restrita a `EXECUTE` nas functions e `SELECT` nas views (sem acesso direto às tabelas) — [`sql/roles.sql`](sql/roles.sql) e [`docs/decisoes_seguranca_seed.md`](docs/decisoes_seguranca_seed.md)
 
 ### Aplicação (Casca sem ORM)
-- [ ] Listar agenda de uma sala em um dia (consulta à view)
-- [ ] Criar reserva (chamada à function/procedure)
-- [ ] Cancelar reserva (chamada à function/procedure)
-- [ ] Exibir relatório de ocupação por sala no mês (consulta à view / materialized view)
+- [x] Listar agenda de uma sala em um dia (consulta à view `v_agenda_dia`) — [`app/main.py`](app/main.py) e [`app/static/`](app/static/)
+- [x] Criar reserva (chamada à function `criar_reserva`) — [`app/main.py`](app/main.py) e [`app/static/`](app/static/)
+- [x] Cancelar reserva (chamada à function `cancelar_reserva` + view `v_reservas_usuario`) — [`app/main.py`](app/main.py) e [`app/static/`](app/static/)
+- [x] Exibir relatório de ocupação por sala no mês (consulta à `mv_ocupacao_mensal` + function `taxa_ocupacao`) — [`app/main.py`](app/main.py) e [`app/static/`](app/static/)
 
 ---
 
@@ -136,8 +136,14 @@ erDiagram
 
 ```text
 .
-├── app/                              # Aplicação cliente (a implementar, sem ORM)
+├── app/                              # Aplicação web casca (FastAPI + psycopg2 puro, sem ORM)
+│   ├── config.py                     # Conexão via .env autenticando como app_reservas
+│   ├── db.py                         # Execução SQL pura, captura de RAISE EXCEPTION/SQLSTATE e meta SQL
+│   ├── main.py                       # Rotas REST das 4 funcionalidades + entrega do frontend estático
+│   ├── schemas.py                    # Payloads JSON sem validação de regra de negócio na aplicação
+│   └── static/                       # Frontend HTML5/CSS3/JS Vanilla + Console SQL expansível
 ├── docs/
+│   ├── como_rodar.md                 # Guia passo a passo de execução, checklist e troubleshooting
 │   ├── concorrencia.md               # Roteiro e resultados da demonstração com 2 sessões simultâneas
 │   ├── consultas_analiticas.md       # Documentação das 5 consultas analíticas
 │   ├── decisoes.md                   # Decisões técnicas de modelagem e integridade (Fase 1)
@@ -167,6 +173,43 @@ erDiagram
 > **Ordem de execução dos scripts em `sql/`:** `schema.sql` → `trigger_regras.sql` → `trigger_auditoria.sql` → `functions.sql` → `views_reserva.sql` → `seed_inicial.sql` → `seed_reservas.sql` → `indices.sql` → `roles.sql` *(e `consultas_analiticas.sql` para leitura/relatórios)*.
 >
 > **Execução dos testes automatizados (Docker isolado na porta 5433):** `pytest test -v` — detalhes em [`test/README.md`](test/README.md).
+
+---
+
+## Como Executar a Aplicação Web (`app/`)
+
+> **Guia operacional detalhado (o que precisa estar aberto, pgAdmin, testes e solução de erros):** [`docs/como_rodar.md`](docs/como_rodar.md).
+
+A aplicação utiliza **FastAPI + `psycopg2` com SQL puro (zero ORM)** e serve o frontend institucional diretamente em `http://127.0.0.1:8000`, conectando-se ao PostgreSQL exclusivamente com a role restrita **`app_reservas`**.
+
+### 1. Instalar dependências (se necessário)
+```powershell
+pip install -r app/requirements.txt
+```
+
+### 2A. Conectar no PostgreSQL local (pgAdmin — porta `5432`)
+1. Certifique-se de que o serviço PostgreSQL local está ativo e com os scripts de `sql/` aplicados até `roles.sql`.
+2. Configure no arquivo `.env` (veja [`.env.example`](.env.example)) o nome do banco criado no pgAdmin:
+   ```env
+   APP_PGHOST=127.0.0.1
+   APP_PGPORT=5432
+   APP_PGDATABASE=sistema_reservas
+   APP_PGUSER=app_reservas
+   APP_PGPASSWORD=app_reservas_123
+   ```
+3. Inicie o servidor:
+   ```powershell
+   python -m uvicorn app.main:app --reload
+   ```
+4. Acesse **`http://127.0.0.1:8000`** no navegador.
+
+### 2B. Alternativa rápida via Docker Desktop (porta `5433`, já populado com >= 10k reservas)
+Com o **Docker Desktop** aberto, suba e popule o banco automaticamente com:
+```powershell
+python test/subir_banco_demo.py
+$env:APP_PGPORT="5433"; $env:APP_PGDATABASE="sistema_reservas_test"; python -m uvicorn app.main:app --reload
+```
+*(Para encerrar o container de demonstração depois: `docker compose -f test/docker-compose.test.yml down -v`)*
 
 ---
 
