@@ -1,5 +1,5 @@
-# projeto 2026.2.pdf
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .env
+venv
