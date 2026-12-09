@@ -12,7 +12,7 @@ Para a aplicação funcionar de ponta a ponta, **3 coisas** precisam estar ativa
 |---|---|---|---|
 | **1. Banco PostgreSQL** | **Docker Desktop** (com container `reservas_pg_test` populado) **OU** serviço **PostgreSQL local** do Windows | `5433` (Docker) ou `5432` (Local) | Núcleo do sistema: tabelas, constraints GiST, triggers, functions, views e role `app_reservas` |
 | **2. Servidor da Aplicação** | **1 terminal PowerShell** rodando `python -m uvicorn app.main:app --reload` *(não fechar enquanto estiver usando!)* | `8000` | API casca (`psycopg2` puro, sem ORM) + servidor dos arquivos do frontend |
-| **3. Navegador Web** | Chrome / Edge / Firefox aberto em **`http://127.0.0.1:8000`** | `8000` | Interface visual das 4 funcionalidades + Console SQL |
+| **3. Navegador Web** | Chrome / Edge / Firefox aberto em **`http://127.0.0.1:8000`** | `8000` | Interface visual limpa das 4 funcionalidades + Console SQL retrátil |
 | **4. pgAdmin 4** *(opcional, recomendado na apresentação)* | Conectado no mesmo banco (`Reservas Docker Test` na `5433` ou local na `5432`) como `postgres` | `5433` ou `5432` | Mostrar `log_reserva`, `consultas_analiticas.sql`, `EXPLAIN ANALYZE` e concorrência em 2 sessões |
 
 ---
@@ -76,7 +76,7 @@ Aguarde aparecer:
 ### Passo 5 — Abrir o Frontend no Navegador
 1. Acesse **`http://127.0.0.1:8000`**.
 2. Verifique no canto superior direito se o badge está **verde**:
-   **`● app_reservas @ sistema_reservas_test`**.
+   **`● Conectado`**.
 3. Se estiver verde, tudo está conectado e pronto!
 
 ### Passo 6 — Conectar o pgAdmin 4 nesse mesmo banco (para mostrar os bastidores)
@@ -116,7 +116,7 @@ Use este modo caso queira rodar diretamente no serviço PostgreSQL instalado no 
    ```powershell
    python -m uvicorn app.main:app --reload
    ```
-   Acesse **`http://127.0.0.1:8000`** e confirme o badge verde **`● app_reservas @ sistema_reservas`**.
+   Acesse **`http://127.0.0.1:8000`** e confirme o badge verde **`● Conectado`**.
 
 ---
 
@@ -148,17 +148,17 @@ python -m pytest test -v
 Com **Docker Desktop**, **`uvicorn`** (`http://127.0.0.1:8000`) e **pgAdmin 4** abertos:
 
 1. **Segurança (`app_reservas`) e Zero ORM:**
-   - Mostre o badge verde **`app_reservas @ sistema_reservas_test`** no topo e abra a gaveta **Console SQL** na parte inferior da tela para mostrar os comandos `SELECT` puros executados via `psycopg2`.
+   - Confirme o indicador verde **`Conectado`** no topo e abra a gaveta retrátil **Console SQL** caso queira mostrar ao vivo os comandos SQL enviados pela role `app_reservas`.
 2. **Funcionalidade 1 — Agenda da Sala (`v_agenda_dia`):**
-   - Na **Aba 1**, selecione `SALA-101` em **Amanhã (D+1)** para mostrar os blocos ocupados e livres em tempo real.
+   - Na **Aba 1**, selecione `SALA-101` na data de amanhã para listar as reservas ativas do dia.
 3. **Funcionalidade 2 — Criar Reserva e Regras no Banco (`criar_reserva` + Triggers + GiST):**
-   - Clique em **+ Reservar este bloco** em um horário livre (ex.: `12:00–14:00`), confirme a criação e mostre que ela já aparece na agenda.
-   - Use os botões laterais **"Testar Regras de Negócio do PostgreSQL"** (conflito `23P01`, capacidade `250`, horário ímpar `09:00–11:00`, fora do expediente `06:00–08:00`, data passada e 4ª reserva futura de `ALU2026001`) para provar que **a aplicação não valida nada** e apenas repassa o `RAISE EXCEPTION` do banco.
+   - Na **Aba 2**, crie uma reserva válida preenchendo usuário, sala, data/horário livre e quantidade de pessoas, e confira que ela já aparece na agenda.
+   - Preencha manualmente casos inválidos no próprio formulário (horário já ocupado para conflito `23P01`, capacidade `250`, horário ímpar `09:00–11:00`, fora do expediente `06:00–08:00`, data passada e 4ª reserva futura de `ALU2026001`) para demonstrar o repasse direto do `RAISE EXCEPTION` do banco.
 4. **Funcionalidade 3 — Cancelamento Lógico e Auditoria (`cancelar_reserva` + `v_reservas_usuario`):**
-   - Na **Aba 3**, troque o usuário ativo no topo e tente cancelar a reserva recém-criada por outro usuário (o banco bloqueará: *"Apenas o titular pode cancelar..."*).
-   - Volte para o titular, cancele a reserva e mostre no **pgAdmin** (`SELECT * FROM log_reserva ORDER BY id_log DESC LIMIT 5;`) os registros automáticos de `CRIACAO` e `CANCELAMENTO`.
+   - Na **Aba 3**, tente cancelar a reserva recém-criada informando o ID e outro usuário solicitante no card **Cancelar por ID** (o banco bloqueará: *"Apenas o titular pode cancelar..."*).
+   - Cancele a reserva pelo titular na tabela e mostre no **pgAdmin** (`SELECT * FROM log_reserva ORDER BY id_log DESC LIMIT 5;`) os registros automáticos de `CRIACAO` e `CANCELAMENTO`.
 5. **Funcionalidade 4 — Relatório de Ocupação Mensal (`mv_ocupacao_mensal` vs. `taxa_ocupacao`):**
-   - Na **Aba 4**, mostre o ranking pré-computado da Materialized View, destaque a **`SALA-301` com `0.00%` (OCIOSA)** no último mês fechado e clique no botão **Function** para comparar com o cálculo instantâneo de `SELECT taxa_ocupacao(id_sala, mes)`.
+   - Na **Aba 4**, mostre o relatório mensal por sala, destaque a **`SALA-301` com `0.00%`** no último mês fechado e utilize o card **Consulta Individual de Taxa** para calcular `taxa_ocupacao(id_sala, mes)`.
 6. **Concorrência em 2 Sessões e Consultas Analíticas (no pgAdmin):**
    - Siga o roteiro de 2 abas do Query Tool documentado em [`docs/concorrencia.md`](concorrencia.md) e as 5 consultas de [`sql/consultas_analiticas.sql`](../sql/consultas_analiticas.sql).
 

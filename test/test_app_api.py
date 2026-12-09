@@ -43,10 +43,13 @@ def test_entrega_frontend_estatico_e_health_app_reservas(api_client: TestClient)
     resp_html = api_client.get("/")
     assert resp_html.status_code == 200
     assert "Sistema de Reserva de Salas e Laboratórios" in resp_html.text
-    assert "v_agenda_dia" in resp_html.text
-    assert "criar_reserva" in resp_html.text
-    assert "cancelar_reserva" in resp_html.text
-    assert "mv_ocupacao_mensal" in resp_html.text
+    assert "tab-agenda" in resp_html.text
+    assert "tab-criar" in resp_html.text
+    assert "tab-cancelar" in resp_html.text
+    assert "tab-ocupacao" in resp_html.text
+    assert "Apoio à Avaliação Oral" not in resp_html.text
+    assert "Testar Regras de Negócio" not in resp_html.text
+    assert "Console SQL" in resp_html.text
 
     assert api_client.get("/static/css/styles.css").status_code == 200
     assert api_client.get("/static/js/app.js").status_code == 200
