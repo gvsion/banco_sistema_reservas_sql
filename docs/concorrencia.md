@@ -36,8 +36,8 @@ Banco populado seguindo a ordem oficial:
 > Os comandos abaixo buscam `id_usuario` e `id_sala` dinamicamente pelas próprias views (`v_reservas_usuario` e `mv_ocupacao_mensal`), funcionando tanto sob a role `app_reservas` quanto independentemente do valor inicial das sequences `SERIAL`.
 > Com o [seed_inicial.sql](../sql/seed_inicial.sql) e o [seed_reservas.sql](../sql/seed_reservas.sql):
 > - `ALU2026001` possui exatamente **2** reservas ativas futuras.
-> - `ALU2026002` e `ALU2026003` possuem **<= 2** reservas ativas futuras.
-> - `SALA-101`, `SALA-102` e `SALA-103` estão livres em `CURRENT_DATE + 15` e `CURRENT_DATE + 17`.
+> - `ALU2026002`, `ALU2026003`, `ALU2026004` e `PROF2026001` possuem reservas ativas futuras abaixo do teto (`< 3` para `ALUNO` / `< 5` para `PROFESSOR`).
+> - `SALA-101`, `SALA-102` e `SALA-103` estão livres em `D+15`, `D+17` e `D+18` (calculados no fuso `'America/Sao_Paulo'`).
 
 ---
 
@@ -60,26 +60,26 @@ SET ROLE app_reservas;
 BEGIN;
 
 SELECT criar_reserva(
-    (SELECT id_usuario FROM v_reservas_usuario WHERE matricula = 'ALU2026002' LIMIT 1),
-    (SELECT id_sala FROM mv_ocupacao_mensal WHERE codigo_sala = 'SALA-101' LIMIT 1),
-    ((CURRENT_DATE + 15)::TIMESTAMP + INTERVAL '14 hours') AT TIME ZONE 'America/Sao_Paulo',
-    ((CURRENT_DATE + 15)::TIMESTAMP + INTERVAL '16 hours') AT TIME ZONE 'America/Sao_Paulo',
+    (SELECT id_usuario FROM v_reservas_usuario WHERE matricula = 'ALU2026004' LIMIT 1),
+    (SELECT id_sala FROM mv_ocupacao_mensal WHERE codigo_sala = 'SALA-102' LIMIT 1),
+    (((NOW() AT TIME ZONE 'America/Sao_Paulo')::DATE + 18)::TIMESTAMP + INTERVAL '14 hours') AT TIME ZONE 'America/Sao_Paulo',
+    (((NOW() AT TIME ZONE 'America/Sao_Paulo')::DATE + 18)::TIMESTAMP + INTERVAL '16 hours') AT TIME ZONE 'America/Sao_Paulo',
     20
 ) AS id_reserva_sessao_a;
 ```
-- **Resultado esperado em A:** retorna imediatamente um `id_reserva` (ex.: `13179`), mas a transação continua aberta (`idle in transaction`).
+- **Resultado esperado em A:** retorna imediatamente um `id_reserva` (ex.: `13237`), mas a transação continua aberta (`idle in transaction`).
 
-#### `T2` — Na **Sessão B** (enquanto A ainda NÃO deu `COMMIT`), tente reservar a mesma sala em horário sobreposto (`14:00–16:00` ou `14:00–18:00`):
+#### `T2` — Na **Sessão B** (enquanto A ainda NÃO deu `COMMIT`), tente reservar a mesma sala em horário sobreposto (`14:00–16:00` ou `14:00–18:00`) com outro usuário (ex.: professor `PROF2026001`):
 ```sql
 SET ROLE app_reservas;
 
 BEGIN;
 
 SELECT criar_reserva(
-    (SELECT id_usuario FROM v_reservas_usuario WHERE matricula = 'ALU2026003' LIMIT 1),
-    (SELECT id_sala FROM mv_ocupacao_mensal WHERE codigo_sala = 'SALA-101' LIMIT 1),
-    ((CURRENT_DATE + 15)::TIMESTAMP + INTERVAL '14 hours') AT TIME ZONE 'America/Sao_Paulo',
-    ((CURRENT_DATE + 15)::TIMESTAMP + INTERVAL '16 hours') AT TIME ZONE 'America/Sao_Paulo',
+    (SELECT id_usuario FROM v_reservas_usuario WHERE matricula = 'PROF2026001' LIMIT 1),
+    (SELECT id_sala FROM mv_ocupacao_mensal WHERE codigo_sala = 'SALA-102' LIMIT 1),
+    (((NOW() AT TIME ZONE 'America/Sao_Paulo')::DATE + 18)::TIMESTAMP + INTERVAL '14 hours') AT TIME ZONE 'America/Sao_Paulo',
+    (((NOW() AT TIME ZONE 'America/Sao_Paulo')::DATE + 18)::TIMESTAMP + INTERVAL '16 hours') AT TIME ZONE 'America/Sao_Paulo',
     15
 ) AS id_reserva_sessao_b;
 ```
@@ -102,7 +102,7 @@ RESET ROLE;
 - **Resultado esperado em A:** `COMMIT` bem-sucedido.
 - **Resultado imediato em B:** assim que A confirma, a Sessão B **desbloqueia e falha automaticamente** com:
   ```text
-  ERROR:  Conflito de horário: a sala SALA-101 já está reservada nesse período.
+  ERROR:  Conflito de horário: a sala SALA-102 já está reservada nesse período.
   SQL state: 23P01
   ```
 
@@ -113,16 +113,16 @@ RESET ROLE;
 ```
 
 ### Variação (Desfecho com `ROLLBACK` na Sessão A)
-Repetindo `T1` e `T2` em outro horário (ex.: `CURRENT_DATE + 16`, `14:00–16:00`) e executando **`ROLLBACK;`** em `T4` na Sessão A:
+Repetindo `T1` e `T2` em outro horário (ex.: `(NOW() AT TIME ZONE 'America/Sao_Paulo')::DATE + 19`, `14:00–16:00`) e executando **`ROLLBACK;`** em `T4` na Sessão A:
 - A Sessão B desbloqueia imediatamente e **conclui a reserva com sucesso**, retornando o `id_reserva` gerado. Ao executar `COMMIT;` em B, a reserva da Sessão B é persistida.
 
 ### Verificação de Consistência após o Roteiro 1
 ```sql
--- Deve exibir apenas 1 reserva ATIVA (do usuário 2) na SALA-101 para CURRENT_DATE + 15
+-- Deve exibir apenas 1 reserva ATIVA (do aluno ALU2026004) na SALA-102 para D+18
 SELECT id_reserva, codigo_sala, data_reserva, hora_inicio, hora_fim, nome_usuario
 FROM v_agenda_dia
-WHERE codigo_sala = 'SALA-101'
-  AND data_reserva = CURRENT_DATE + 15;
+WHERE codigo_sala = 'SALA-102'
+  AND data_reserva = (NOW() AT TIME ZONE 'America/Sao_Paulo')::DATE + 18;
 ```
 E, como `postgres`, conferindo a auditoria:
 ```sql
@@ -131,8 +131,8 @@ SELECT l.id_log, l.id_reserva, l.operacao, l.descricao, l.data_operacao
 FROM log_reserva l
 JOIN reserva r ON r.id_reserva = l.id_reserva
 JOIN sala s ON s.id_sala = r.id_sala
-WHERE s.codigo = 'SALA-101'
-  AND (r.data_inicio AT TIME ZONE 'America/Sao_Paulo')::DATE = CURRENT_DATE + 15
+WHERE s.codigo = 'SALA-102'
+  AND (r.data_inicio AT TIME ZONE 'America/Sao_Paulo')::DATE = (NOW() AT TIME ZONE 'America/Sao_Paulo')::DATE + 18
 ORDER BY l.id_log;
 ```
 
@@ -149,8 +149,8 @@ Demonstra a eficácia do `FOR NO KEY UPDATE` na tabela `usuario` ([trigger_regra
    SELECT criar_reserva(
        (SELECT id_usuario FROM v_reservas_usuario WHERE matricula = 'ALU2026001' LIMIT 1),
        (SELECT id_sala FROM mv_ocupacao_mensal WHERE codigo_sala = 'SALA-102' LIMIT 1),
-       ((CURRENT_DATE + 17)::TIMESTAMP + INTERVAL '08 hours') AT TIME ZONE 'America/Sao_Paulo',
-       ((CURRENT_DATE + 17)::TIMESTAMP + INTERVAL '10 hours') AT TIME ZONE 'America/Sao_Paulo',
+       (((NOW() AT TIME ZONE 'America/Sao_Paulo')::DATE + 17)::TIMESTAMP + INTERVAL '08 hours') AT TIME ZONE 'America/Sao_Paulo',
+       (((NOW() AT TIME ZONE 'America/Sao_Paulo')::DATE + 17)::TIMESTAMP + INTERVAL '10 hours') AT TIME ZONE 'America/Sao_Paulo',
        10
    );
    ```
@@ -163,8 +163,8 @@ Demonstra a eficácia do `FOR NO KEY UPDATE` na tabela `usuario` ([trigger_regra
    SELECT criar_reserva(
        (SELECT id_usuario FROM v_reservas_usuario WHERE matricula = 'ALU2026001' LIMIT 1),
        (SELECT id_sala FROM mv_ocupacao_mensal WHERE codigo_sala = 'SALA-103' LIMIT 1),
-       ((CURRENT_DATE + 17)::TIMESTAMP + INTERVAL '08 hours') AT TIME ZONE 'America/Sao_Paulo',
-       ((CURRENT_DATE + 17)::TIMESTAMP + INTERVAL '10 hours') AT TIME ZONE 'America/Sao_Paulo',
+       (((NOW() AT TIME ZONE 'America/Sao_Paulo')::DATE + 17)::TIMESTAMP + INTERVAL '08 hours') AT TIME ZONE 'America/Sao_Paulo',
+       (((NOW() AT TIME ZONE 'America/Sao_Paulo')::DATE + 17)::TIMESTAMP + INTERVAL '10 hours') AT TIME ZONE 'America/Sao_Paulo',
        10
    );
    ```
@@ -180,18 +180,24 @@ Demonstra a eficácia do `FOR NO KEY UPDATE` na tabela `usuario` ([trigger_regra
 
 ---
 
-## 5. Registro do Resultado Observado (Execução no pgAdmin)
+## 5. Registro do Resultado Observado e Prints (Execução no pgAdmin 4)
 
-- **Ambiente:** PostgreSQL local via **pgAdmin** (2 abas independentes da Query Tool operando sob `SET ROLE app_reservas;`).
-- **Roteiro 1 (Conflito na mesma sala `SALA-101`, `14:00–16:00` em `CURRENT_DATE + 15`):**
-  - **Sessão A (`T1`):** executou `BEGIN; SELECT criar_reserva(...)` para `ALU2026002` (Bruno Henrique Silva) na `SALA-101`; retornou o `id_reserva` imediatamente e manteve a transação aberta sem `COMMIT`.
-  - **Sessão B (`T2`):** ao tentar reservar o mesmo horário na `SALA-101` para `ALU2026003` (Camila Ferreira Lima), a execução ficou **bloqueada em espera** no pgAdmin aguardando o desfecho da transação da Sessão A no índice GiST (`sem_conflito`).
-  - **Sessão A (`T4` — `COMMIT;`):** confirmou a reserva com sucesso.
-  - **Sessão B (desbloqueio imediato após `T4`):** falhou automaticamente com `SQLSTATE 23P01` e mensagem amigável traduzida por `criar_reserva`:
+- **Ambiente:** PostgreSQL 18.7 via **pgAdmin 4** (2 abas independentes da Query Tool posicionadas lado a lado, ambas operando sob `SET ROLE app_reservas;`).
+- **Roteiro 1 (Conflito na mesma sala `SALA-102`, `14:00–16:00` em `D+18` — Aluno `ALU2026004` vs. Professor `PROF2026001`):**
+  - **Sessão A (`T1`):** executou `BEGIN; SELECT criar_reserva(...)` para `ALU2026004` na `SALA-102`; retornou imediatamente **`id_reserva_sessao_a = 13237`** (`0.244s`) e manteve a transação aberta sem `COMMIT`.
+  - **Sessão B (`T2`):** ao tentar reservar o mesmo horário na `SALA-102` para `PROF2026001`, a execução ficou **bloqueada em espera** no pgAdmin (`Waiting for the query to complete... 00:00:29.156`), aguardando o desfecho da transação da Sessão A no índice GiST (`sem_conflito`).
+
+![Bloqueio simultâneo em duas sessões no pgAdmin 4 — Sessão A com reserva 13237 aberta e Sessão B travada em espera](images/print_5.jpeg)
+
+  - **Sessão A (`T4` — `COMMIT; RESET ROLE;`):** confirmou a reserva com sucesso (`Query returned successfully in 110 msec.`).
+  - **Sessão B (desbloqueio imediato após `T4`):** destravou automaticamente após `01:03.672` de espera acumulada e falhou com `SQLSTATE 23P01` e a mensagem amigável traduzida por `criar_reserva`:
     ```text
-    ERROR:  Conflito de horário: a sala SALA-101 já está reservada nesse período.
+    ERROR:  Conflito de horário: a sala SALA-102 já está reservada nesse período.
+    CONTEXT:  PL/pgSQL function criar_reserva(integer,integer,timestamp with time zone,timestamp with time zone,integer) line 45 at RAISE
     SQL state: 23P01
     ```
+
+![Desfecho da concorrência no pgAdmin 4 — COMMIT na Sessão A e rejeição imediata com SQLSTATE 23P01 na Sessão B](images/print_6.jpeg)
+
   - **Sessão B (`T5`):** encerrada com `ROLLBACK; RESET ROLE;`.
-  - **Verificação final (`v_agenda_dia`):** retornou **apenas 1 reserva ativa** para `SALA-101` na data testada (pertencente a `ALU2026002`), comprovando integridade total sob concorrência sem validação na aplicação.
-- **Roteiro 2 (Lock `FOR NO KEY UPDATE` no limite do `ALUNO`):** roteiro pronto acima para demonstração adicional na apresentação oral (garantindo que o mesmo usuário não ultrapasse o limite de reservas futuras em requisições paralelas em salas distintas).
+  - **Verificação automatizada complementar:** os 4 cenários de concorrência (conflito + `COMMIT`, conflito + `ROLLBACK`, sobreposição parcial dia inteiro e lock `FOR NO KEY UPDATE` no limite do `ALUNO`) também foram validados automaticamente via [`test/test_concorrencia.py`](../test/test_concorrencia.py) (**4/4 testes aprovados**, comprovando o `Lock` em `pg_stat_activity`).

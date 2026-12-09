@@ -2,7 +2,7 @@
 
 Projeto de banco de dados em **PostgreSQL** para gerenciamento de reservas de salas e laboratórios de uma instituição. A arquitetura segue o princípio de **banco como núcleo**: todas as regras de negócio, validações de conflito, auditoria e controle de acesso ficam no PostgreSQL (*constraints*, *triggers*, *functions*, *views* e *roles*), mantendo a aplicação apenas como uma "casca" sem uso de ORM.
 
-> **Status:** Em fase final (Toda a camada PostgreSQL — modelagem, integridade, triggers, functions, views, seed >= 10k, 5 consultas analíticas, 2 índices, concorrência e role `app_reservas` — e a aplicação web casca sem ORM em `app/` estão implementadas; resta apenas registrar os números de `EXPLAIN ANALYZE` coletados no pgAdmin).
+> **Status:** Concluído (Toda a camada PostgreSQL — modelagem, integridade, triggers, functions, views, seed >= 10k, 5 consultas analíticas, 2 índices com comparativo real de `EXPLAIN (ANALYZE, BUFFERS)`, concorrência em 2 sessões e role `app_reservas` — e a aplicação web casca sem ORM em `app/` estão implementadas e validadas por testes automatizados).
 
 ---
 
@@ -29,7 +29,7 @@ Projeto de banco de dados em **PostgreSQL** para gerenciamento de reservas de sa
 - [x] Registro de decisões técnicas das views e materialized view — [`docs/decisoes_views.md`](docs/decisoes_views.md)
 - [x] 5 consultas analíticas documentadas (`JOIN`, `GROUP BY`/`HAVING`, subconsulta, CTE e *window function*) — [`sql/consultas_analiticas.sql`](sql/consultas_analiticas.sql) e [`docs/consultas_analiticas.md`](docs/consultas_analiticas.md)
 - [x] Seed inicial (12 salas/labs, 8 recursos, 30 usuários) + população de >= 10.000 reservas via `generate_series`/`random()` — [`sql/seed_inicial.sql`](sql/seed_inicial.sql) e [`sql/seed_reservas.sql`](sql/seed_reservas.sql)
-- [ ] Criação de 2 índices com comparativo de `EXPLAIN ANALYZE` (antes e depois) *(scripts prontos em [`sql/indices.sql`](sql/indices.sql) e [`docs/explain_analyze.md`](docs/explain_analyze.md); aguardando coleta dos números no pgAdmin)*
+- [x] Criação de 2 índices com comparativo real de `EXPLAIN (ANALYZE, BUFFERS)` antes e depois — [`sql/indices.sql`](sql/indices.sql) e [`docs/explain_analyze.md`](docs/explain_analyze.md)
 
 ### Transações, Concorrência e Segurança
 - [x] Roteiro e resultado da demonstração de concorrência com duas sessões simultâneas — [`docs/concorrencia.md`](docs/concorrencia.md)
@@ -143,14 +143,15 @@ erDiagram
 │   ├── schemas.py                    # Payloads JSON sem validação de regra de negócio na aplicação
 │   └── static/                       # Frontend HTML5/CSS3/JS Vanilla + Console SQL expansível
 ├── docs/
+│   ├── images/                       # Prints coletados no pgAdmin 4 (EXPLAIN ANALYZE e 2 sessões simultâneas)
 │   ├── como_rodar.md                 # Guia passo a passo de execução, checklist e troubleshooting
-│   ├── concorrencia.md               # Roteiro e resultados da demonstração com 2 sessões simultâneas
+│   ├── concorrencia.md               # Roteiro, prints e resultados da demonstração com 2 sessões simultâneas
 │   ├── consultas_analiticas.md       # Documentação das 5 consultas analíticas
 │   ├── decisoes.md                   # Decisões técnicas de modelagem e integridade (Fase 1)
 │   ├── decisoes_programacao.md       # Decisões técnicas de triggers e functions (Fase 2)
 │   ├── decisoes_seguranca_seed.md    # Decisões técnicas de seed (>= 10k) e role app_reservas
 │   ├── decisoes_views.md             # Decisões técnicas das views e materialized view (Fase 3)
-│   ├── explain_analyze.md            # Comparativo EXPLAIN (ANALYZE, BUFFERS) antes e depois dos 2 índices
+│   ├── explain_analyze.md            # Comparativo EXPLAIN (ANALYZE, BUFFERS) antes/depois + prints do pgAdmin 4
 │   └── normalizacao_3fn.md           # Comprovação de conformidade com a 3FN
 ├── sql/
 │   ├── schema.sql                    # DDL: extensão btree_gist, ENUMs, tabelas e constraints
