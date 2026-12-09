@@ -3,7 +3,7 @@ import {
   PostgresApiError,
   registrarObservadorSql,
   requisitarApi,
-} from "./api.js?v=4";
+} from "./api.js?v=6";
 
 const estado = {
   hojeSp: obterDataLocalIso(0),
@@ -527,7 +527,7 @@ async function consultarTaxaIndividual(idSala, mes) {
 }
 
 // ============================================================
-// Tema Visual (Anime / Clássico)
+// Tema Visual (Tema Anime Girls / Tema One Piece)
 // ============================================================
 
 function inicializarTema() {
@@ -536,19 +536,24 @@ function inicializarTema() {
   const label = document.getElementById("theme-btn-label");
 
   const aplicarTema = (tema) => {
-    const ehAnime = tema !== "classico";
-    document.body.classList.toggle("theme-anime", ehAnime);
+    const ehOnePiece = tema === "one-piece";
+    document.body.classList.add("theme-anime");
+    document.body.classList.toggle("theme-anime-girls", !ehOnePiece);
+    document.body.classList.toggle("theme-one-piece", ehOnePiece);
     if (label) {
-      label.textContent = ehAnime ? "Tema: Anime" : "Tema: Clássico";
+      label.textContent = ehOnePiece ? "Tema One Piece" : "Tema Anime Girls";
     }
   };
 
-  let temaAtual = localStorage.getItem(chaveStorage) || "anime";
+  const salvo = localStorage.getItem(chaveStorage);
+  let temaAtual =
+    salvo === "anime-girls" || salvo === "one-piece" ? salvo : "one-piece";
+  localStorage.setItem(chaveStorage, temaAtual);
   aplicarTema(temaAtual);
 
   if (btn) {
     btn.addEventListener("click", () => {
-      temaAtual = temaAtual === "classico" ? "anime" : "classico";
+      temaAtual = temaAtual === "one-piece" ? "anime-girls" : "one-piece";
       localStorage.setItem(chaveStorage, temaAtual);
       aplicarTema(temaAtual);
     });

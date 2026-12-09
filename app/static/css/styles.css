@@ -183,14 +183,24 @@ body {
   background: #334155 !important;
 }
 
-body.theme-anime .btn-theme-toggle {
+body.theme-anime-girls .btn-theme-toggle {
   background: rgba(219, 39, 119, 0.22) !important;
   border-color: rgba(244, 114, 182, 0.55) !important;
   color: #fce7f3 !important;
 }
 
-body.theme-anime .btn-theme-toggle:hover {
+body.theme-anime-girls .btn-theme-toggle:hover {
   background: rgba(219, 39, 119, 0.36) !important;
+}
+
+body.theme-one-piece .btn-theme-toggle {
+  background: rgba(234, 88, 12, 0.28) !important;
+  border-color: rgba(251, 146, 60, 0.65) !important;
+  color: #ffedd5 !important;
+}
+
+body.theme-one-piece .btn-theme-toggle:hover {
+  background: rgba(234, 88, 12, 0.44) !important;
 }
 
 .count-pill {
@@ -833,10 +843,9 @@ body.theme-anime .btn-theme-toggle:hover {
 }
 
 /* ============================================================
-   Identidade Visual: Tema Anime (Colagem + Glassmorphism)
+   Identidade Visual: Base Glassmorphism (Anime Girls & One Piece)
    ============================================================ */
 body.theme-anime {
-  background-color: #1e1b4b;
   position: relative;
   min-height: 100vh;
 }
@@ -846,7 +855,6 @@ body.theme-anime::before {
   position: fixed;
   inset: 0;
   z-index: -2;
-  background-image: url("/static/img/anime-collage.jpg?v=4");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -857,7 +865,6 @@ body.theme-anime::after {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: rgba(255, 255, 255, 0.06);
 }
 
 body.theme-anime .container {
@@ -869,14 +876,8 @@ body.theme-anime .form-card-narrow {
 }
 
 body.theme-anime .topbar {
-  background: rgba(17, 15, 36, 0.82);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-bottom: 2px solid #ec4899;
-}
-
-body.theme-anime .brand-icon {
-  background: linear-gradient(135deg, #ec4899, #8b5cf6);
 }
 
 body.theme-anime .card,
@@ -891,58 +892,23 @@ body.theme-anime .tab-btn {
   text-shadow: 0 1px 2px rgba(255, 255, 255, 0.95), 0 0 8px rgba(255, 255, 255, 0.85);
 }
 
-body.theme-anime .summary-strip {
-  border-left: 4px solid #db2777;
-}
-
 body.theme-anime .tab-btn:hover {
   background: rgba(255, 255, 255, 0.74);
-  border-color: #f472b6;
 }
 
 body.theme-anime .tab-btn.active {
   background: rgba(255, 255, 255, 0.80);
-  border-color: #db2777;
-  box-shadow: 0 0 0 2px rgba(219, 39, 119, 0.3), 0 8px 20px rgba(124, 58, 237, 0.18);
 }
 
-body.theme-anime .tab-btn.active .tab-num {
-  background: linear-gradient(135deg, #db2777, #7c3aed);
-  color: #ffffff;
-  text-shadow: none;
-}
-
-body.theme-anime .btn-primary {
-  background: linear-gradient(135deg, #db2777, #7c3aed);
-  border-color: transparent;
-  text-shadow: none;
-}
-
-body.theme-anime .btn-primary:hover {
-  background: linear-gradient(135deg, #be185d, #6d28d9);
-}
-
-body.theme-anime .btn-danger {
-  text-shadow: none;
-}
-
-body.theme-anime .occ-bar-fill {
-  background: linear-gradient(90deg, #ec4899, #8b5cf6);
-}
-
+body.theme-anime .tab-btn.active .tab-num,
+body.theme-anime .btn-primary,
+body.theme-anime .btn-danger,
 body.theme-anime .badge {
   text-shadow: none;
 }
 
-body.theme-anime .badge-info {
-  background: rgba(253, 242, 248, 0.92);
-  color: #be185d;
-  border-color: #fbcfe8;
-}
-
-body.theme-anime .realtime-result {
-  background: rgba(253, 242, 248, 0.78);
-  border-color: #f9a8d4;
+body.theme-anime .btn-primary {
+  border-color: transparent;
 }
 
 body.theme-anime .field label {
@@ -980,8 +946,166 @@ body.theme-anime .field select {
   text-shadow: none;
 }
 
-body.theme-anime .count-pill {
+/* ============================================================
+   Variante 1: Tema Anime Girls (Sakura / Violeta)
+   ============================================================ */
+body.theme-anime-girls {
+  background-color: #1e1b4b;
+}
+
+body.theme-anime-girls::before {
+  background-image: url("/static/img/anime-collage.jpg?v=6");
+}
+
+body.theme-anime-girls::after {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+body.theme-anime-girls .topbar {
+  background: rgba(17, 15, 36, 0.82);
+  border-bottom: 2px solid #ec4899;
+}
+
+body.theme-anime-girls .brand-icon {
+  background: linear-gradient(135deg, #ec4899, #8b5cf6);
+}
+
+body.theme-anime-girls .summary-strip {
+  border-left: 4px solid #db2777;
+}
+
+body.theme-anime-girls .tab-btn:hover {
+  border-color: #f472b6;
+}
+
+body.theme-anime-girls .tab-btn.active {
+  border-color: #db2777;
+  box-shadow: 0 0 0 2px rgba(219, 39, 119, 0.3), 0 8px 20px rgba(124, 58, 237, 0.18);
+}
+
+body.theme-anime-girls .tab-btn.active .tab-num {
+  background: linear-gradient(135deg, #db2777, #7c3aed);
+  color: #ffffff;
+}
+
+body.theme-anime-girls .btn-primary {
+  background: linear-gradient(135deg, #db2777, #7c3aed);
+}
+
+body.theme-anime-girls .btn-primary:hover {
+  background: linear-gradient(135deg, #be185d, #6d28d9);
+}
+
+body.theme-anime-girls .occ-bar-fill {
+  background: linear-gradient(90deg, #ec4899, #8b5cf6);
+}
+
+body.theme-anime-girls .badge-info {
+  background: rgba(253, 242, 248, 0.92);
+  color: #be185d;
+  border-color: #fbcfe8;
+}
+
+body.theme-anime-girls .realtime-result {
+  background: rgba(253, 242, 248, 0.78);
+  border-color: #f9a8d4;
+}
+
+body.theme-anime-girls .count-pill {
   background: #db2777;
+}
+
+/* ============================================================
+   Variante 2: Tema One Piece (Laranja / Âmbar / Carmim)
+   ============================================================ */
+body.theme-one-piece {
+  background-color: #1c100b;
+}
+
+body.theme-one-piece::before {
+  background-image: url("/static/img/one-piece-bg.jpg?v=6");
+}
+
+body.theme-one-piece::after {
+  background: rgba(255, 247, 237, 0.05);
+}
+
+body.theme-one-piece .topbar {
+  background: rgba(24, 13, 10, 0.84);
+  border-bottom: 2px solid #f97316;
+}
+
+body.theme-one-piece .brand-icon {
+  background: linear-gradient(135deg, #f59e0b, #ea580c, #dc2626);
+}
+
+body.theme-one-piece .summary-strip {
+  border-left: 4px solid #ea580c;
+}
+
+body.theme-one-piece .tab-btn:hover {
+  border-color: #fb923c;
+}
+
+body.theme-one-piece .tab-btn.active {
+  border-color: #ea580c;
+  box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.35), 0 8px 20px rgba(194, 65, 12, 0.22);
+}
+
+body.theme-one-piece .tab-btn.active .tab-num {
+  background: linear-gradient(135deg, #f97316, #dc2626);
+  color: #ffffff;
+}
+
+body.theme-one-piece .btn-primary {
+  background: linear-gradient(135deg, #f97316, #dc2626);
+}
+
+body.theme-one-piece .btn-primary:hover {
+  background: linear-gradient(135deg, #ea580c, #b91c1c);
+}
+
+body.theme-one-piece .btn-outline:hover {
+  border-color: #ea580c;
+}
+
+body.theme-one-piece .field input:focus,
+body.theme-one-piece .field select:focus {
+  border-color: #ea580c;
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.22);
+}
+
+body.theme-one-piece .occ-bar-fill {
+  background: linear-gradient(90deg, #f59e0b, #ea580c);
+}
+
+body.theme-one-piece .badge-info {
+  background: rgba(255, 237, 213, 0.94);
+  color: #c2410c;
+  border-color: #fdba74;
+}
+
+body.theme-one-piece .badge-accent {
+  background: rgba(254, 243, 199, 0.94);
+  color: #b45309;
+  border: 1px solid #fcd34d;
+}
+
+body.theme-one-piece .realtime-result {
+  background: rgba(255, 237, 213, 0.80);
+  border-color: #fb923c;
+}
+
+body.theme-one-piece .count-pill {
+  background: #ea580c;
+}
+
+body.theme-one-piece .sql-drawer {
+  border-top-color: #f97316;
+}
+
+body.theme-one-piece .sql-dot {
+  background: #fb923c;
 }
 
 /* ============================================================
