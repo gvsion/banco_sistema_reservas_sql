@@ -6,40 +6,40 @@ Projeto de banco de dados em **PostgreSQL** para gerenciamento de reservas de sa
 
 ---
 
-## Checklist do Projeto
+## Requisitos e Entregas Implementadas
 
 ### Modelagem e Integridade Declarativa
-- [x] Definição do esquema relacional com 6 tabelas (`usuario`, `sala`, `recurso`, `sala_recurso`, `reserva`, `log_reserva`) — [`sql/schema.sql`](sql/schema.sql)
-- [x] Tipos `ENUM` (`tipo_usuario`, `tipo_sala`, `status_reserva`, `operacao_log`), `CHECK`, `UNIQUE`, `NOT NULL` e `FK`s com `ON DELETE` justificado
-- [x] Prevenção de sobreposição de horários na mesma sala com `EXCLUDE USING gist` e `tstzrange` (`btree_gist`)
-- [x] Justificativa de conformidade com a Terceira Forma Normal (3FN) — [`docs/normalizacao_3fn.md`](docs/normalizacao_3fn.md)
-- [x] Registro de decisões técnicas de modelagem — [`docs/decisoes.md`](docs/decisoes.md)
+- Definição do esquema relacional com 6 tabelas (`usuario`, `sala`, `recurso`, `sala_recurso`, `reserva`, `log_reserva`) — [`sql/schema.sql`](sql/schema.sql)
+- Tipos `ENUM` (`tipo_usuario`, `tipo_sala`, `status_reserva`, `operacao_log`), `CHECK`, `UNIQUE`, `NOT NULL` e `FK`s com `ON DELETE` justificado
+- Prevenção de sobreposição de horários na mesma sala com `EXCLUDE USING gist` e `tstzrange` (`btree_gist`)
+- Justificativa de conformidade com a Terceira Forma Normal (3FN) — [`docs/normalizacao_3fn.md`](docs/normalizacao_3fn.md)
+- Registro de decisões técnicas de modelagem — [`docs/decisoes.md`](docs/decisoes.md)
 
 ### Programação no Banco
-- [x] Trigger de regra de negócio (`trg_validar_regras_reserva`: blocos múltiplos de 2h das `08h–22h` até o dia inteiro, limite de reservas ativas futuras `3 ALUNO` / `5 PROFESSOR` e imutabilidade pós-cancelamento) — [`sql/trigger_regras.sql`](sql/trigger_regras.sql)
-- [x] Trigger de auditoria (`trg_auditoria_reserva`) gravando inserções, alterações e cancelamentos em `log_reserva` — [`sql/trigger_auditoria.sql`](sql/trigger_auditoria.sql)
-- [x] Function `criar_reserva(...)` com validação transacional (incluindo capacidade da sala e bloqueio de datas passadas) — [`sql/functions.sql`](sql/functions.sql)
-- [x] Functions `cancelar_reserva(...)` e `taxa_ocupacao(sala, mes)` — [`sql/functions.sql`](sql/functions.sql)
-- [x] Tratamento de erros com `RAISE EXCEPTION` e mensagens claras (incluindo tradução de `exclusion_violation`) — [`sql/trigger_regras.sql`](sql/trigger_regras.sql) e [`sql/functions.sql`](sql/functions.sql)
-- [x] Registro de decisões técnicas de programação no banco — [`docs/decisoes_programacao.md`](docs/decisoes_programacao.md)
+- Trigger de regra de negócio (`trg_validar_regras_reserva`: blocos múltiplos de 2h das `08h–22h` até o dia inteiro, limite de reservas ativas futuras `3 ALUNO` / `5 PROFESSOR` e imutabilidade pós-cancelamento) — [`sql/trigger_regras.sql`](sql/trigger_regras.sql)
+- Trigger de auditoria (`trg_auditoria_reserva`) gravando inserções, alterações e cancelamentos em `log_reserva` — [`sql/trigger_auditoria.sql`](sql/trigger_auditoria.sql)
+- Function `criar_reserva(...)` com validação transacional (incluindo capacidade da sala e bloqueio de datas passadas) — [`sql/functions.sql`](sql/functions.sql)
+- Functions `cancelar_reserva(...)` e `taxa_ocupacao(sala, mes)` — [`sql/functions.sql`](sql/functions.sql)
+- Tratamento de erros com `RAISE EXCEPTION` e mensagens claras (incluindo tradução de `exclusion_violation`) — [`sql/trigger_regras.sql`](sql/trigger_regras.sql) e [`sql/functions.sql`](sql/functions.sql)
+- Registro de decisões técnicas de programação no banco — [`docs/decisoes_programacao.md`](docs/decisoes_programacao.md)
 
 ### Consultas, Massa de Dados e Desempenho
-- [x] Views `v_agenda_dia` e `v_reservas_usuario` — [`sql/views_reserva.sql`](sql/views_reserva.sql)
-- [x] Materialized View de ocupação mensal (`mv_ocupacao_mensal` + índice único p/ `REFRESH CONCURRENTLY`) — [`sql/views_reserva.sql`](sql/views_reserva.sql)
-- [x] Registro de decisões técnicas das views e materialized view — [`docs/decisoes_views.md`](docs/decisoes_views.md)
-- [x] 5 consultas analíticas documentadas (`JOIN`, `GROUP BY`/`HAVING`, subconsulta, CTE e *window function*) — [`sql/consultas_analiticas.sql`](sql/consultas_analiticas.sql) e [`docs/consultas_analiticas.md`](docs/consultas_analiticas.md)
-- [x] Seed inicial (12 salas/labs, 8 recursos, 30 usuários) + população de >= 10.000 reservas via `generate_series`/`random()` — [`sql/seed_inicial.sql`](sql/seed_inicial.sql) e [`sql/seed_reservas.sql`](sql/seed_reservas.sql)
-- [x] Criação de 2 índices com comparativo real de `EXPLAIN (ANALYZE, BUFFERS)` antes e depois — [`sql/indices.sql`](sql/indices.sql) e [`docs/explain_analyze.md`](docs/explain_analyze.md)
+- Views `v_agenda_dia` e `v_reservas_usuario` — [`sql/views_reserva.sql`](sql/views_reserva.sql)
+- Materialized View de ocupação mensal (`mv_ocupacao_mensal` + índice único p/ `REFRESH CONCURRENTLY`) — [`sql/views_reserva.sql`](sql/views_reserva.sql)
+- Registro de decisões técnicas das views e materialized view — [`docs/decisoes_views.md`](docs/decisoes_views.md)
+- 5 consultas analíticas documentadas (`JOIN`, `GROUP BY`/`HAVING`, subconsulta, CTE e *window function*) — [`sql/consultas_analiticas.sql`](sql/consultas_analiticas.sql) e [`docs/consultas_analiticas.md`](docs/consultas_analiticas.md)
+- Seed inicial (12 salas/labs, 8 recursos, 30 usuários) + população de >= 10.000 reservas via `generate_series`/`random()` — [`sql/seed_inicial.sql`](sql/seed_inicial.sql) e [`sql/seed_reservas.sql`](sql/seed_reservas.sql)
+- Criação de 2 índices com comparativo real de `EXPLAIN (ANALYZE, BUFFERS)` antes e depois — [`sql/indices.sql`](sql/indices.sql) e [`docs/explain_analyze.md`](docs/explain_analyze.md)
 
 ### Transações, Concorrência e Segurança
-- [x] Roteiro e resultado da demonstração de concorrência com duas sessões simultâneas — [`docs/concorrencia.md`](docs/concorrencia.md)
-- [x] Criação da role `app_reservas` com permissão restrita a `EXECUTE` nas functions e `SELECT` nas views (sem acesso direto às tabelas) — [`sql/roles.sql`](sql/roles.sql) e [`docs/decisoes_seguranca_seed.md`](docs/decisoes_seguranca_seed.md)
+- Roteiro e resultado da demonstração de concorrência com duas sessões simultâneas — [`docs/concorrencia.md`](docs/concorrencia.md)
+- Criação da role `app_reservas` com permissão restrita a `EXECUTE` nas functions e `SELECT` nas views (sem acesso direto às tabelas) — [`sql/roles.sql`](sql/roles.sql) e [`docs/decisoes_seguranca_seed.md`](docs/decisoes_seguranca_seed.md)
 
 ### Aplicação (Casca sem ORM)
-- [x] Listar agenda de uma sala em um dia (consulta à view `v_agenda_dia`) — [`app/main.py`](app/main.py) e [`app/static/`](app/static/)
-- [x] Criar reserva (chamada à function `criar_reserva`) — [`app/main.py`](app/main.py) e [`app/static/`](app/static/)
-- [x] Cancelar reserva (chamada à function `cancelar_reserva` + view `v_reservas_usuario`) — [`app/main.py`](app/main.py) e [`app/static/`](app/static/)
-- [x] Exibir relatório de ocupação por sala no mês (consulta à `mv_ocupacao_mensal` + function `taxa_ocupacao`) — [`app/main.py`](app/main.py) e [`app/static/`](app/static/)
+- Listar agenda de uma sala em um dia (consulta à view `v_agenda_dia`) — [`app/main.py`](app/main.py) e [`app/static/`](app/static/)
+- Criar reserva (chamada à function `criar_reserva`) — [`app/main.py`](app/main.py) e [`app/static/`](app/static/)
+- Cancelar reserva (chamada à function `cancelar_reserva` + view `v_reservas_usuario`) — [`app/main.py`](app/main.py) e [`app/static/`](app/static/)
+- Exibir relatório de ocupação por sala no mês (consulta à `mv_ocupacao_mensal` + function `taxa_ocupacao`) — [`app/main.py`](app/main.py) e [`app/static/`](app/static/)
 
 ---
 
