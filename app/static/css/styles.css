@@ -57,15 +57,7 @@ body {
   background-color: var(--bg-page);
   color: var(--text-main);
   line-height: 1.5;
-  padding-bottom: 64px;
-}
-
-code {
-  font-family: var(--font-mono);
-  font-size: 0.86em;
-  background: rgba(15, 23, 42, 0.06);
-  padding: 0.12rem 0.35rem;
-  border-radius: 4px;
+  padding-bottom: 48px;
 }
 
 .hidden {
@@ -86,13 +78,13 @@ code {
 }
 
 .topbar-inner {
-  max-width: 1320px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 0.85rem 1.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.25rem;
+  gap: 1rem;
   flex-wrap: wrap;
 }
 
@@ -103,8 +95,8 @@ code {
 }
 
 .brand-icon {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   border-radius: 10px;
   background: linear-gradient(135deg, #2563eb, #1d4ed8);
   display: flex;
@@ -115,68 +107,31 @@ code {
 }
 
 .brand-icon svg {
-  width: 22px;
-  height: 22px;
+  width: 21px;
+  height: 21px;
 }
 
 .brand-title {
   margin: 0;
-  font-size: 1.12rem;
+  font-size: 1.1rem;
   font-weight: 700;
   letter-spacing: -0.01em;
-}
-
-.brand-subtitle {
-  margin: 0.1rem 0 0;
-  font-size: 0.8rem;
-  color: #94a3b8;
-}
-
-.brand-subtitle code {
-  background: rgba(255, 255, 255, 0.12);
-  color: #93c5fd;
 }
 
 .topbar-controls {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
-  flex-wrap: wrap;
-}
-
-.active-user-box {
-  display: flex;
-  flex-direction: column;
-  gap: 0.18rem;
-}
-
-.active-user-box label {
-  font-size: 0.68rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #94a3b8;
-  font-weight: 600;
-}
-
-.active-user-box select {
-  background: #1e293b;
-  color: #f8fafc;
-  border: 1px solid #334155;
-  border-radius: var(--radius-sm);
-  padding: 0.4rem 0.65rem;
-  font-size: 0.84rem;
-  min-width: 250px;
+  gap: 0.75rem;
 }
 
 .status-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.4rem 0.75rem;
+  padding: 0.36rem 0.75rem;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  font-family: var(--font-mono);
   border: 1px solid transparent;
 }
 
@@ -213,7 +168,8 @@ code {
   background: #ef4444;
 }
 
-.btn-sql-toggle {
+.btn-sql-toggle,
+.btn-theme-toggle {
   background: #1e293b !important;
   color: #e2e8f0 !important;
   border-color: #334155 !important;
@@ -222,8 +178,29 @@ code {
   gap: 0.5rem;
 }
 
-.btn-sql-toggle:hover {
+.btn-sql-toggle:hover,
+.btn-theme-toggle:hover {
   background: #334155 !important;
+}
+
+body.theme-anime-girls .btn-theme-toggle {
+  background: rgba(219, 39, 119, 0.22) !important;
+  border-color: rgba(244, 114, 182, 0.55) !important;
+  color: #fce7f3 !important;
+}
+
+body.theme-anime-girls .btn-theme-toggle:hover {
+  background: rgba(219, 39, 119, 0.36) !important;
+}
+
+body.theme-one-piece .btn-theme-toggle {
+  background: rgba(234, 88, 12, 0.28) !important;
+  border-color: rgba(251, 146, 60, 0.65) !important;
+  color: #ffedd5 !important;
+}
+
+body.theme-one-piece .btn-theme-toggle:hover {
+  background: rgba(234, 88, 12, 0.44) !important;
 }
 
 .count-pill {
@@ -239,7 +216,7 @@ code {
    Layout Principal e Abas
    ============================================================ */
 .container {
-  max-width: 1320px;
+  max-width: 1240px;
   margin: 1.25rem auto 2.5rem;
   padding: 0 1.5rem;
 }
@@ -254,8 +231,8 @@ code {
 .tab-btn {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.85rem 1rem;
+  gap: 0.7rem;
+  padding: 0.82rem 1rem;
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
@@ -277,13 +254,13 @@ code {
 }
 
 .tab-num {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
   background: #e2e8f0;
   color: var(--text-main);
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -295,26 +272,15 @@ code {
   color: #ffffff;
 }
 
-.tab-label {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
 .tab-label strong {
   font-size: 0.92rem;
   color: var(--text-main);
 }
 
-.tab-label small {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-
 .tab-panel {
   display: none;
   flex-direction: column;
-  gap: 1.15rem;
+  gap: 1.1rem;
 }
 
 .tab-panel.active {
@@ -322,18 +288,18 @@ code {
 }
 
 /* ============================================================
-   Alertas do PostgreSQL (Sucesso e RAISE EXCEPTION)
+   Alertas
    ============================================================ */
 .alert-container {
-  margin-bottom: 1.15rem;
+  margin-bottom: 1.1rem;
 }
 
 .pg-alert {
   border-radius: var(--radius-md);
-  padding: 1rem 1.2rem;
+  padding: 0.9rem 1.15rem;
   border: 1px solid;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 1rem;
   box-shadow: var(--shadow-md);
@@ -363,35 +329,16 @@ code {
   color: #7f1d1d;
 }
 
-.pg-alert-meta {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  margin-bottom: 0.35rem;
-}
-
 .pg-alert-title {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-}
-
-.pg-alert-sql {
-  margin-top: 0.45rem;
-  font-family: var(--font-mono);
-  font-size: 0.77rem;
-  background: rgba(15, 23, 42, 0.06);
-  padding: 0.4rem 0.6rem;
-  border-radius: var(--radius-sm);
-  white-space: pre-wrap;
-  word-break: break-word;
+  font-size: 0.96rem;
+  font-weight: 600;
 }
 
 .pg-alert-close {
   background: transparent;
   border: none;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   cursor: pointer;
   color: inherit;
   opacity: 0.7;
@@ -413,6 +360,11 @@ code {
   box-shadow: var(--shadow-sm);
 }
 
+.form-card-narrow {
+  max-width: 720px;
+  width: 100%;
+}
+
 .card h2,
 .card h3 {
   margin: 0;
@@ -420,7 +372,7 @@ code {
 }
 
 .card h2 {
-  font-size: 1.12rem;
+  font-size: 1.1rem;
 }
 
 .card h3 {
@@ -431,26 +383,12 @@ code {
   margin-bottom: 1.1rem;
 }
 
-.card-header p,
-.card-header-inline p {
-  margin: 0.3rem 0 0;
-}
-
-.muted {
-  color: var(--text-secondary);
-  font-size: 0.87rem;
-}
-
 .section-title-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-bottom: 0.95rem;
-}
-
-.wrap-gap {
-  flex-wrap: wrap;
+  margin-bottom: 0.9rem;
 }
 
 .filter-bar {
@@ -458,7 +396,7 @@ code {
   align-items: flex-end;
   gap: 0.9rem;
   flex-wrap: wrap;
-  margin-top: 1rem;
+  margin-top: 0.95rem;
 }
 
 .field {
@@ -467,11 +405,6 @@ code {
   gap: 0.35rem;
   flex: 1;
   min-width: 170px;
-}
-
-.field-quick-dates {
-  flex: 1.6;
-  min-width: 280px;
 }
 
 .field-action {
@@ -503,11 +436,6 @@ code {
   box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.14);
 }
 
-.field-hint {
-  font-size: 0.76rem;
-  color: var(--text-muted);
-}
-
 .stack-form {
   display: flex;
   flex-direction: column;
@@ -521,7 +449,7 @@ code {
 }
 
 .align-end {
-  align-items: start;
+  align-items: end;
 }
 
 .btn {
@@ -540,14 +468,9 @@ code {
   white-space: nowrap;
 }
 
-.btn code {
-  background: rgba(255, 255, 255, 0.18);
-  color: inherit;
-}
-
 .btn-block {
   width: 100%;
-  padding: 0.68rem 1rem;
+  padding: 0.65rem 1rem;
 }
 
 .btn-sm {
@@ -594,37 +517,8 @@ code {
   background: #fee2e2;
 }
 
-.pill-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-
-.pill-btn {
-  padding: 0.42rem 0.72rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-strong);
-  background: var(--bg-subtle);
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: all 0.12s ease;
-}
-
-.pill-btn:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
-.pill-btn.active {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #ffffff;
-}
-
 /* ============================================================
-   Badges e KPIs
+   Badges e Resumo
    ============================================================ */
 .badge {
   display: inline-flex;
@@ -677,124 +571,16 @@ code {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 0.75rem;
-  padding: 0.85rem 1.2rem;
+  padding: 0.8rem 1.15rem;
   background: #ffffff;
   border: 1px solid var(--border);
   border-left: 4px solid var(--primary);
   border-radius: var(--radius-md);
 }
 
-.kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.9rem;
-}
-
-.kpi-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 1rem 1.15rem;
-  box-shadow: var(--shadow-sm);
-}
-
-.kpi-label {
-  font-size: 0.76rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--text-muted);
-  font-weight: 600;
-}
-
-.kpi-value {
-  margin-top: 0.25rem;
-  font-size: 1.45rem;
-  font-weight: 800;
-  color: var(--text-main);
-}
-
-.kpi-sub {
-  margin-top: 0.15rem;
-  font-size: 0.78rem;
-  color: var(--text-secondary);
-}
-
 /* ============================================================
-   Grade Visual de Horários (08:00–22:00)
+   Layouts de Duas Colunas
    ============================================================ */
-.slots-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-  gap: 0.8rem;
-}
-
-.slot-card {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 0.9rem 1rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 0.7rem;
-  transition: transform 0.12s ease;
-}
-
-.slot-free {
-  background: #f8fafc;
-  border-left: 4px solid #10b981;
-}
-
-.slot-occupied {
-  background: #fffbeb;
-  border-color: #fcd34d;
-  border-left: 4px solid #d97706;
-}
-
-.slot-mine {
-  background: #eff6ff;
-  border-color: #93c5fd;
-  border-left: 4px solid #2563eb;
-}
-
-.slot-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.slot-time {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  font-size: 0.95rem;
-}
-
-.slot-body {
-  font-size: 0.84rem;
-  color: var(--text-secondary);
-}
-
-.slot-body strong {
-  color: var(--text-main);
-  display: block;
-}
-
-.slot-actions {
-  display: flex;
-  gap: 0.45rem;
-  flex-wrap: wrap;
-}
-
-/* ============================================================
-   Layouts de Duas Colunas & Presets de Demonstração
-   ============================================================ */
-.two-col-layout {
-  display: grid;
-  grid-template-columns: 1.35fr 1fr;
-  gap: 1.15rem;
-  align-items: start;
-}
-
 .two-col-cancel {
   display: grid;
   grid-template-columns: 1.75fr 1fr;
@@ -807,49 +593,6 @@ code {
   grid-template-columns: 2fr 1fr;
   gap: 1.15rem;
   align-items: start;
-}
-
-.demo-card {
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-}
-
-.preset-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-.preset-btn {
-  text-align: left;
-  padding: 0.68rem 0.85rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: #ffffff;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  transition: all 0.12s ease;
-}
-
-.preset-btn:hover {
-  border-color: var(--danger);
-  background: #fff5f5;
-}
-
-.preset-btn.preset-valid:hover {
-  border-color: var(--success);
-  background: var(--success-bg);
-}
-
-.preset-btn strong {
-  font-size: 0.84rem;
-  color: var(--text-main);
-}
-
-.preset-btn span {
-  font-size: 0.76rem;
-  color: var(--text-secondary);
 }
 
 /* ============================================================
@@ -886,10 +629,6 @@ code {
   background: #f8fafc;
 }
 
-.row-idle {
-  background: #fffbeb;
-}
-
 .text-right {
   text-align: right !important;
 }
@@ -900,7 +639,7 @@ code {
 
 .empty-cell {
   text-align: center !important;
-  padding: 1.8rem !important;
+  padding: 1.75rem !important;
   color: var(--text-muted);
 }
 
@@ -950,11 +689,11 @@ code {
   border-radius: var(--radius-md);
   background: var(--primary-soft);
   border: 1px solid var(--primary-border);
-  font-size: 0.86rem;
+  font-size: 0.88rem;
 }
 
 /* ============================================================
-   Gaveta Retrátil: Console SQL (app_reservas)
+   Gaveta Retrátil: Console SQL
    ============================================================ */
 .sql-drawer {
   position: fixed;
@@ -985,7 +724,7 @@ code {
 .sql-drawer-title {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.6rem;
   font-size: 0.86rem;
 }
 
@@ -994,16 +733,6 @@ code {
   height: 9px;
   border-radius: 50%;
   background: #38bdf8;
-}
-
-.sql-role-tag {
-  color: #94a3b8;
-  font-size: 0.78rem;
-}
-
-.sql-role-tag code {
-  background: rgba(56, 189, 248, 0.15);
-  color: #7dd3fc;
 }
 
 .sql-drawer-actions {
@@ -1114,26 +843,287 @@ code {
 }
 
 /* ============================================================
+   Identidade Visual: Base Glassmorphism (Anime Girls & One Piece)
+   ============================================================ */
+body.theme-anime {
+  position: relative;
+  min-height: 100vh;
+}
+
+body.theme-anime::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+body.theme-anime::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+
+body.theme-anime .container {
+  max-width: 1080px;
+}
+
+body.theme-anime .form-card-narrow {
+  margin: 0 auto;
+}
+
+body.theme-anime .topbar {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+body.theme-anime .card,
+body.theme-anime .summary-strip,
+body.theme-anime .tab-btn {
+  background: rgba(255, 255, 255, 0.60);
+  backdrop-filter: blur(2.5px);
+  -webkit-backdrop-filter: blur(2.5px);
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 8px 24px rgba(30, 27, 75, 0.14);
+  color: #0b1120;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.95), 0 0 8px rgba(255, 255, 255, 0.85);
+}
+
+body.theme-anime .tab-btn:hover {
+  background: rgba(255, 255, 255, 0.74);
+}
+
+body.theme-anime .tab-btn.active {
+  background: rgba(255, 255, 255, 0.80);
+}
+
+body.theme-anime .tab-btn.active .tab-num,
+body.theme-anime .btn-primary,
+body.theme-anime .btn-danger,
+body.theme-anime .badge {
+  text-shadow: none;
+}
+
+body.theme-anime .btn-primary {
+  border-color: transparent;
+}
+
+body.theme-anime .field label {
+  color: #1e293b;
+  font-weight: 700;
+}
+
+body.theme-anime .data-table th {
+  background: rgba(255, 255, 255, 0.68);
+  color: #1e293b;
+  border-bottom-color: rgba(148, 163, 184, 0.5);
+}
+
+body.theme-anime .data-table td {
+  color: #0f172a;
+  font-weight: 500;
+  border-bottom-color: rgba(148, 163, 184, 0.38);
+}
+
+body.theme-anime .data-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.52);
+}
+
+body.theme-anime .empty-cell {
+  color: #334155;
+  font-weight: 500;
+}
+
+body.theme-anime .field input,
+body.theme-anime .field select {
+  background: rgba(255, 255, 255, 0.80);
+  border-color: #94a3b8;
+  color: #0f172a;
+  font-weight: 500;
+  text-shadow: none;
+}
+
+/* ============================================================
+   Variante 1: Tema Anime Girls (Sakura / Violeta)
+   ============================================================ */
+body.theme-anime-girls {
+  background-color: #1e1b4b;
+}
+
+body.theme-anime-girls::before {
+  background-image: url("/static/img/anime-collage.jpg?v=6");
+}
+
+body.theme-anime-girls::after {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+body.theme-anime-girls .topbar {
+  background: rgba(17, 15, 36, 0.82);
+  border-bottom: 2px solid #ec4899;
+}
+
+body.theme-anime-girls .brand-icon {
+  background: linear-gradient(135deg, #ec4899, #8b5cf6);
+}
+
+body.theme-anime-girls .summary-strip {
+  border-left: 4px solid #db2777;
+}
+
+body.theme-anime-girls .tab-btn:hover {
+  border-color: #f472b6;
+}
+
+body.theme-anime-girls .tab-btn.active {
+  border-color: #db2777;
+  box-shadow: 0 0 0 2px rgba(219, 39, 119, 0.3), 0 8px 20px rgba(124, 58, 237, 0.18);
+}
+
+body.theme-anime-girls .tab-btn.active .tab-num {
+  background: linear-gradient(135deg, #db2777, #7c3aed);
+  color: #ffffff;
+}
+
+body.theme-anime-girls .btn-primary {
+  background: linear-gradient(135deg, #db2777, #7c3aed);
+}
+
+body.theme-anime-girls .btn-primary:hover {
+  background: linear-gradient(135deg, #be185d, #6d28d9);
+}
+
+body.theme-anime-girls .occ-bar-fill {
+  background: linear-gradient(90deg, #ec4899, #8b5cf6);
+}
+
+body.theme-anime-girls .badge-info {
+  background: rgba(253, 242, 248, 0.92);
+  color: #be185d;
+  border-color: #fbcfe8;
+}
+
+body.theme-anime-girls .realtime-result {
+  background: rgba(253, 242, 248, 0.78);
+  border-color: #f9a8d4;
+}
+
+body.theme-anime-girls .count-pill {
+  background: #db2777;
+}
+
+/* ============================================================
+   Variante 2: Tema One Piece (Laranja / Âmbar / Carmim)
+   ============================================================ */
+body.theme-one-piece {
+  background-color: #1c100b;
+}
+
+body.theme-one-piece::before {
+  background-image: url("/static/img/one-piece-bg.jpg?v=6");
+}
+
+body.theme-one-piece::after {
+  background: rgba(255, 247, 237, 0.05);
+}
+
+body.theme-one-piece .topbar {
+  background: rgba(24, 13, 10, 0.84);
+  border-bottom: 2px solid #f97316;
+}
+
+body.theme-one-piece .brand-icon {
+  background: linear-gradient(135deg, #f59e0b, #ea580c, #dc2626);
+}
+
+body.theme-one-piece .summary-strip {
+  border-left: 4px solid #ea580c;
+}
+
+body.theme-one-piece .tab-btn:hover {
+  border-color: #fb923c;
+}
+
+body.theme-one-piece .tab-btn.active {
+  border-color: #ea580c;
+  box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.35), 0 8px 20px rgba(194, 65, 12, 0.22);
+}
+
+body.theme-one-piece .tab-btn.active .tab-num {
+  background: linear-gradient(135deg, #f97316, #dc2626);
+  color: #ffffff;
+}
+
+body.theme-one-piece .btn-primary {
+  background: linear-gradient(135deg, #f97316, #dc2626);
+}
+
+body.theme-one-piece .btn-primary:hover {
+  background: linear-gradient(135deg, #ea580c, #b91c1c);
+}
+
+body.theme-one-piece .btn-outline:hover {
+  border-color: #ea580c;
+}
+
+body.theme-one-piece .field input:focus,
+body.theme-one-piece .field select:focus {
+  border-color: #ea580c;
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.22);
+}
+
+body.theme-one-piece .occ-bar-fill {
+  background: linear-gradient(90deg, #f59e0b, #ea580c);
+}
+
+body.theme-one-piece .badge-info {
+  background: rgba(255, 237, 213, 0.94);
+  color: #c2410c;
+  border-color: #fdba74;
+}
+
+body.theme-one-piece .badge-accent {
+  background: rgba(254, 243, 199, 0.94);
+  color: #b45309;
+  border: 1px solid #fcd34d;
+}
+
+body.theme-one-piece .realtime-result {
+  background: rgba(255, 237, 213, 0.80);
+  border-color: #fb923c;
+}
+
+body.theme-one-piece .count-pill {
+  background: #ea580c;
+}
+
+body.theme-one-piece .sql-drawer {
+  border-top-color: #f97316;
+}
+
+body.theme-one-piece .sql-dot {
+  background: #fb923c;
+}
+
+/* ============================================================
    Responsividade
    ============================================================ */
 @media (max-width: 1024px) {
   .tabs-nav {
     grid-template-columns: repeat(2, 1fr);
   }
-  .two-col-layout,
   .two-col-cancel,
   .two-col-ocupacao {
     grid-template-columns: 1fr;
-  }
-  .kpi-grid {
-    grid-template-columns: repeat(2, 1fr);
   }
 }
 
 @media (max-width: 640px) {
   .tabs-nav,
-  .form-grid-2,
-  .kpi-grid {
+  .form-grid-2 {
     grid-template-columns: 1fr;
   }
   .topbar-inner {

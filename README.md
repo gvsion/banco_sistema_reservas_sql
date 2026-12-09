@@ -141,7 +141,7 @@ erDiagram
 │   ├── db.py                         # Execução SQL pura, captura de RAISE EXCEPTION/SQLSTATE e meta SQL
 │   ├── main.py                       # Rotas REST das 4 funcionalidades + entrega do frontend estático
 │   ├── schemas.py                    # Payloads JSON sem validação de regra de negócio na aplicação
-│   └── static/                       # Frontend HTML5/CSS3/JS Vanilla + Console SQL expansível
+│   └── static/                       # Frontend HTML5/CSS3/JS Vanilla das 4 funcionalidades + Console SQL retrátil
 ├── docs/
 │   ├── images/                       # Prints coletados no pgAdmin 4 (EXPLAIN ANALYZE e 2 sessões simultâneas)
 │   ├── como_rodar.md                 # Guia passo a passo de execução, checklist e troubleshooting

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+import sys
 import time
 from pathlib import Path
 from typing import Callable, Iterator
@@ -11,6 +12,8 @@ import pytest
 
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 SQL_DIR = ROOT_DIR / "sql"
 TEST_DIR = Path(__file__).resolve().parent
 TEST_SQL_DIR = TEST_DIR / "sql"

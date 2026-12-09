@@ -1,18 +1,8 @@
-/**
- * Cliente HTTP da aplicação casca.
- * Registra automaticamente todo comando SQL executado (sucesso ou RAISE EXCEPTION)
- * no Console SQL da interface para apoiar a demonstração e a avaliação oral.
- */
-
 const historicoSql = [];
 let aoAtualizarLog = null;
 
 export function registrarObservadorSql(callback) {
   aoAtualizarLog = callback;
-}
-
-export function obterHistoricoSql() {
-  return historicoSql;
 }
 
 export function limparHistoricoSql() {
@@ -58,9 +48,9 @@ export async function requisitarApi(url, opcoes = {}) {
   let resposta;
   try {
     resposta = await fetch(url, config);
-  } catch (erroRede) {
+  } catch {
     throw new PostgresApiError(
-      "Não foi possível comunicar com o servidor FastAPI local.",
+      "Não foi possível comunicar com o servidor da aplicação.",
       "REDE",
       0,
       null

@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistema de Reserva de Salas e Laboratórios — PostgreSQL</title>
-  <link rel="stylesheet" href="/static/css/styles.css" />
+  <title>Sistema de Reserva de Salas e Laboratórios</title>
+  <link rel="stylesheet" href="/static/css/styles.css?v=6" />
 </head>
-<body>
-  <!-- Cabeçalho Institucional Fixo -->
+<body class="theme-anime theme-one-piece">
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
@@ -20,23 +19,18 @@
             <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"></path>
           </svg>
         </div>
-        <div>
-          <h1 class="brand-title">Sistema de Reserva de Salas e Laboratórios</h1>
-        </div>
+        <h1 class="brand-title">Sistema de Reserva de Salas e Laboratórios</h1>
       </div>
 
       <div class="topbar-controls">
-        <div class="active-user-box">
-          <label for="active-user-select">Sessão de Usuário Ativo</label>
-          <select id="active-user-select" aria-label="Selecionar usuário ativo">
-            <option value="">Carregando usuários...</option>
-          </select>
-        </div>
-
-        <div id="db-status-badge" class="status-badge status-loading" title="Status da conexão PostgreSQL">
+        <div id="db-status-badge" class="status-badge status-loading" title="Status da conexão com o banco">
           <span class="status-dot"></span>
           <span id="db-status-text">Conectando...</span>
         </div>
+
+        <button type="button" id="toggle-theme-btn" class="btn btn-outline btn-theme-toggle" title="Alternar entre Tema Anime Girls e Tema One Piece">
+          <span id="theme-btn-label">Tema One Piece</span>
+        </button>
 
         <button type="button" id="toggle-sql-drawer" class="btn btn-outline btn-sql-toggle" aria-expanded="false">
           <span>Console SQL</span>
@@ -47,24 +41,20 @@
   </header>
 
   <main class="container">
-    <!-- Banner Global de Feedback / RAISE EXCEPTION do PostgreSQL -->
     <section id="pg-alert-container" class="alert-container hidden" aria-live="polite"></section>
 
-    <!-- Navegação das 4 Funcionalidades Obrigatórias -->
-    <nav class="tabs-nav" aria-label="Funcionalidades da aplicação">
+    <nav class="tabs-nav" aria-label="Funcionalidades">
       <button type="button" class="tab-btn active" data-tab="tab-agenda">
         <span class="tab-num">1</span>
         <span class="tab-label">
-          <strong>Agenda da Sala no Dia</strong>
-          <small>VIEW <code>v_agenda_dia</code></small>
+          <strong>Agenda do Dia</strong>
         </span>
       </button>
 
       <button type="button" class="tab-btn" data-tab="tab-criar">
         <span class="tab-num">2</span>
         <span class="tab-label">
-          <strong>Criar Reserva</strong>
-          <small>FUNCTION <code>criar_reserva</code></small>
+          <strong>Nova Reserva</strong>
         </span>
       </button>
 
@@ -72,7 +62,6 @@
         <span class="tab-num">3</span>
         <span class="tab-label">
           <strong>Cancelar Reserva</strong>
-          <small>FUNCTION <code>cancelar_reserva</code></small>
         </span>
       </button>
 
@@ -80,88 +69,56 @@
         <span class="tab-num">4</span>
         <span class="tab-label">
           <strong>Ocupação Mensal</strong>
-          <small>MATVIEW <code>mv_ocupacao_mensal</code></small>
         </span>
       </button>
     </nav>
 
-    <!-- ==========================================================
-         ABA 1 — LISTAR AGENDA DE UMA SALA EM UM DIA (v_agenda_dia)
-         ========================================================== -->
+    <!-- Aba 1: Agenda do Dia -->
     <section id="tab-agenda" class="tab-panel active">
       <div class="card filter-card">
-        <div class="card-header-inline">
-          <div>
-            <h2>Agenda Diária de Sala / Laboratório</h2>
-            <p class="muted">
-              Leitura em tempo real da view <code>v_agenda_dia</code> (exibe apenas reservas <code>ATIVA</code>; horários cancelados liberam a grade imediatamente).
-            </p>
-          </div>
-        </div>
+        <h2>Agenda da Sala</h2>
 
         <form id="form-filtro-agenda" class="filter-bar" novalidate>
           <div class="field">
-            <label for="agenda-sala-select">Sala ou Laboratório</label>
-            <select id="agenda-sala-select" required></select>
+            <label for="agenda-sala-select">Sala / Laboratório</label>
+            <select id="agenda-sala-select"></select>
           </div>
 
           <div class="field">
-            <label for="agenda-data-input">Data da Agenda</label>
-            <input type="date" id="agenda-data-input" required />
-          </div>
-
-          <div class="field field-quick-dates">
-            <label>Atalhos ( Massa Futura do Seed )</label>
-            <div class="pill-group" id="agenda-date-shortcuts">
-              <button type="button" class="pill-btn" data-offset="0">Hoje</button>
-              <button type="button" class="pill-btn active" data-offset="1">Amanhã (D+1)</button>
-              <button type="button" class="pill-btn" data-offset="2">D+2</button>
-              <button type="button" class="pill-btn" data-offset="3">D+3</button>
-              <button type="button" class="pill-btn" data-offset="4">D+4</button>
-            </div>
+            <label for="agenda-data-input">Data</label>
+            <input type="date" id="agenda-data-input" />
           </div>
 
           <div class="field field-action">
-            <button type="submit" class="btn btn-primary">Consultar Agenda</button>
+            <button type="submit" class="btn btn-primary">Consultar</button>
           </div>
         </form>
       </div>
 
-      <!-- Resumo do Espaço e Dia -->
       <div id="agenda-summary-strip" class="summary-strip"></div>
 
-      <!-- Grade Visual dos 7 Blocos do Expediente (08:00 às 22:00) -->
       <div class="card">
         <div class="section-title-row">
-          <h3>Grade do Expediente Institucional (08:00 às 22:00 • 7 blocos de 2h)</h3>
-          <span class="badge badge-neutral">Intervalo semiaberto <code>[início, fim)</code></span>
+          <h3>Reservas do Dia</h3>
+          <span id="agenda-rows-count" class="badge badge-info">0 reservas</span>
         </div>
-        <div id="agenda-slots-grid" class="slots-grid"></div>
-      </div>
 
-      <!-- Tabela Fiel das Linhas Retornadas pela View v_agenda_dia -->
-      <div class="card">
-        <div class="section-title-row">
-          <h3>Registros Retornados por <code>v_agenda_dia</code></h3>
-          <span id="agenda-rows-count" class="badge badge-info">0 registros</span>
-        </div>
         <div class="table-wrapper">
           <table class="data-table">
             <thead>
               <tr>
                 <th>ID</th>
-                <th>Espaço</th>
+                <th>Sala</th>
                 <th>Data</th>
                 <th>Horário</th>
                 <th>Duração</th>
                 <th>Responsável</th>
                 <th>Perfil</th>
-                <th class="text-right">Ações Rápidas</th>
               </tr>
             </thead>
             <tbody id="agenda-table-body">
               <tr>
-                <td colspan="8" class="empty-cell">Selecione uma sala e data para consultar.</td>
+                <td colspan="7" class="empty-cell">Selecione uma sala e data para consultar.</td>
               </tr>
             </tbody>
           </table>
@@ -169,171 +126,101 @@
       </div>
     </section>
 
-    <!-- ==========================================================
-         ABA 2 — CRIAR RESERVA (criar_reserva)
-         ========================================================== -->
+    <!-- Aba 2: Nova Reserva -->
     <section id="tab-criar" class="tab-panel">
-      <div class="two-col-layout">
-        <div class="card">
-          <div class="card-header">
-            <h2>Nova Reserva de Espaço</h2>
-            <p class="muted">
-              Envia os parâmetros diretamente para <code>SELECT criar_reserva(...)</code>.
-              <strong>Nenhuma regra de negócio é validada no navegador ou na API</strong>: quem valida conflito, capacidade, expediente, datas passadas e limite por perfil é o PostgreSQL.
-            </p>
-          </div>
+      <div class="card form-card-narrow">
+        <div class="card-header">
+          <h2>Nova Reserva</h2>
+        </div>
 
-          <form id="form-criar-reserva" class="stack-form" novalidate>
-            <div class="form-grid-2">
-              <div class="field">
-                <label for="criar-usuario-select">Usuário Solicitante (<code>p_id_usuario</code>)</label>
-                <select id="criar-usuario-select"></select>
-              </div>
-
-              <div class="field">
-                <label for="criar-sala-select">Sala ou Laboratório (<code>p_id_sala</code>)</label>
-                <select id="criar-sala-select"></select>
-              </div>
+        <form id="form-criar-reserva" class="stack-form" novalidate>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="criar-usuario-select">Usuário</label>
+              <select id="criar-usuario-select"></select>
             </div>
 
             <div class="field">
-              <label>Atalhos de Blocos de Horário (Expediente 08:00–22:00)</label>
-              <div class="pill-group" id="criar-slot-shortcuts">
-                <button type="button" class="pill-btn active" data-start="08:00" data-end="10:00">08:00–10:00</button>
-                <button type="button" class="pill-btn" data-start="10:00" data-end="12:00">10:00–12:00</button>
-                <button type="button" class="pill-btn" data-start="12:00" data-end="14:00">12:00–14:00</button>
-                <button type="button" class="pill-btn" data-start="14:00" data-end="16:00">14:00–16:00</button>
-                <button type="button" class="pill-btn" data-start="16:00" data-end="18:00">16:00–18:00</button>
-                <button type="button" class="pill-btn" data-start="18:00" data-end="20:00">18:00–20:00</button>
-                <button type="button" class="pill-btn" data-start="20:00" data-end="22:00">20:00–22:00</button>
-                <button type="button" class="pill-btn" data-start="08:00" data-end="22:00">Dia Inteiro (14h)</button>
-              </div>
+              <label for="criar-sala-select">Sala / Laboratório</label>
+              <select id="criar-sala-select"></select>
             </div>
-
-            <div class="form-grid-2">
-              <div class="field">
-                <label for="criar-data-inicio">Data de Início</label>
-                <input type="date" id="criar-data-inicio" />
-              </div>
-
-              <div class="field">
-                <label for="criar-hora-inicio">Hora de Início (livre p/ testes)</label>
-                <input type="time" id="criar-hora-inicio" value="08:00" />
-              </div>
-            </div>
-
-            <div class="form-grid-2">
-              <div class="field">
-                <label for="criar-data-fim">Data de Término</label>
-                <input type="date" id="criar-data-fim" />
-              </div>
-
-              <div class="field">
-                <label for="criar-hora-fim">Hora de Término (livre p/ testes)</label>
-                <input type="time" id="criar-hora-fim" value="10:00" />
-              </div>
-            </div>
-
-            <div class="form-grid-2 align-end">
-              <div class="field">
-                <label for="criar-qtd-pessoas">Quantidade de Pessoas (<code>p_qtd_pessoas</code>)</label>
-                <input type="number" id="criar-qtd-pessoas" value="15" />
-                <small id="criar-sala-hint" class="field-hint">Capacidade da sala verificada exclusivamente no banco.</small>
-              </div>
-
-              <div class="field">
-                <button type="submit" class="btn btn-primary btn-block">
-                  Executar <code>criar_reserva(...)</code>
-                </button>
-              </div>
-            </div>
-          </form>
-        </div>
-
-        <!-- Painel Lateral: Cenários de Demonstração das Regras no Banco -->
-        <aside class="card demo-card">
-          <div class="card-header">
-            <span class="badge badge-accent">Apoio à Avaliação Oral</span>
-            <h3>Testar Regras de Negócio do PostgreSQL</h3>
-            <p class="muted">
-              Clique em um cenário abaixo para preencher o formulário ao lado e submeta para demonstrar o banco rejeitando ou aprovando a transação:
-            </p>
           </div>
 
-          <div class="preset-list">
-            <button type="button" class="preset-btn preset-valid" data-preset="valida">
-              <strong>Reserva Válida (Bloco de 2h livre)</strong>
-              <span>Preenche data futura livre (D+12, 10:00–12:00) dentro da capacidade.</span>
-            </button>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="criar-data-inicio">Data de Início</label>
+              <input type="date" id="criar-data-inicio" />
+            </div>
 
-            <button type="button" class="preset-btn" data-preset="conflito">
-              <strong>Conflito de Horário (<code>EXCLUDE USING gist</code> • <code>23P01</code>)</strong>
-              <span>Tenta reservar <code>SALA-101</code> amanhã (D+1) das 08:00 às 10:00 (já ocupada no seed).</span>
-            </button>
-
-            <button type="button" class="preset-btn" data-preset="capacidade">
-              <strong>Exceder Capacidade da Sala (Function <code>criar_reserva</code>)</strong>
-              <span>Preenche <code>250</code> pessoas para acionar a validação de capacidade no banco.</span>
-            </button>
-
-            <button type="button" class="preset-btn" data-preset="hora_impar">
-              <strong>Horário Ímpar / Quebrado (Trigger <code>trg_validar_regras_reserva</code>)</strong>
-              <span>Preenche <code>09:00–11:00</code> (fora dos blocos pares múltiplos de 2h).</span>
-            </button>
-
-            <button type="button" class="preset-btn" data-preset="fora_expediente">
-              <strong>Fora do Expediente 08h–22h (Trigger <code>BEFORE</code>)</strong>
-              <span>Preenche <code>06:00–08:00</code> para acionar bloqueio de expediente institucional.</span>
-            </button>
-
-            <button type="button" class="preset-btn" data-preset="passado">
-              <strong>Data no Passado (Function <code>criar_reserva</code>)</strong>
-              <span>Preenche data anterior a hoje (D-2) para demonstrar bloqueio retroativo.</span>
-            </button>
-
-            <button type="button" class="preset-btn" data-preset="outro_dia">
-              <strong>Início e Fim em Dias Diferentes (Trigger <code>BEFORE</code>)</strong>
-              <span>Define término no dia seguinte para acionar regra de mesmo dia.</span>
-            </button>
+            <div class="field">
+              <label for="criar-hora-inicio">Hora de Início</label>
+              <input type="time" id="criar-hora-inicio" value="08:00" />
+            </div>
           </div>
-        </aside>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="criar-data-fim">Data de Término</label>
+              <input type="date" id="criar-data-fim" />
+            </div>
+
+            <div class="field">
+              <label for="criar-hora-fim">Hora de Término</label>
+              <input type="time" id="criar-hora-fim" value="10:00" />
+            </div>
+          </div>
+
+          <div class="form-grid-2 align-end">
+            <div class="field">
+              <label for="criar-qtd-pessoas">Quantidade de Pessoas</label>
+              <input type="number" id="criar-qtd-pessoas" value="15" />
+            </div>
+
+            <div class="field">
+              <button type="submit" class="btn btn-primary btn-block">Criar Reserva</button>
+            </div>
+          </div>
+        </form>
       </div>
     </section>
 
-    <!-- ==========================================================
-         ABA 3 — CANCELAR RESERVA (cancelar_reserva + v_reservas_usuario)
-         ========================================================== -->
+    <!-- Aba 3: Cancelar Reserva -->
     <section id="tab-cancelar" class="tab-panel">
-      <!-- KPIs do Usuário Selecionado -->
-      <div id="usuario-kpi-grid" class="kpi-grid"></div>
-
       <div class="two-col-cancel">
-        <!-- Listagem via v_reservas_usuario -->
         <div class="card">
-          <div class="section-title-row wrap-gap">
-            <div>
-              <h2>Reservas do Usuário Ativo</h2>
-              <p class="muted">Consulta à view <code>v_reservas_usuario</code>. Cancelamentos são lógicos (<code>status = 'CANCELADA'</code>) e gravam auditoria em <code>log_reserva</code>.</p>
+          <h2>Reservas por Usuário</h2>
+
+          <form id="form-filtro-reservas-usuario" class="filter-bar" novalidate>
+            <div class="field">
+              <label for="reservas-usuario-select">Usuário</label>
+              <select id="reservas-usuario-select"></select>
             </div>
 
-            <div class="pill-group" id="reservas-user-filter">
-              <button type="button" class="pill-btn active" data-filter="futuras_ativas">Ativas Futuras</button>
-              <button type="button" class="pill-btn" data-filter="ativas">Todas Ativas</button>
-              <button type="button" class="pill-btn" data-filter="canceladas">Canceladas</button>
-              <button type="button" class="pill-btn" data-filter="todas">Histórico (50)</button>
+            <div class="field">
+              <label for="reservas-filtro-select">Status</label>
+              <select id="reservas-filtro-select">
+                <option value="futuras_ativas">Ativas futuras</option>
+                <option value="ativas">Todas ativas</option>
+                <option value="canceladas">Canceladas</option>
+                <option value="todas">Todas (últimas 50)</option>
+              </select>
             </div>
-          </div>
 
-          <div class="table-wrapper">
+            <div class="field field-action">
+              <button type="submit" class="btn btn-primary">Consultar</button>
+            </div>
+          </form>
+
+          <div class="table-wrapper" style="margin-top: 1rem;">
             <table class="data-table">
               <thead>
                 <tr>
                   <th>ID</th>
-                  <th>Espaço</th>
+                  <th>Sala</th>
                   <th>Data</th>
                   <th>Horário</th>
                   <th>Status</th>
-                  <th class="text-right">Ação no Banco</th>
+                  <th class="text-right">Ação</th>
                 </tr>
               </thead>
               <tbody id="usuario-reservas-tbody">
@@ -345,128 +232,92 @@
           </div>
         </div>
 
-        <!-- Card de Cancelamento Manual por ID (ótimo p/ testar titularidade e erros) -->
         <aside class="card">
           <div class="card-header">
-            <h3>Cancelamento Direto por ID</h3>
-            <p class="muted">
-              Chama <code>SELECT cancelar_reserva(p_id_reserva, p_id_usuario)</code> com qualquer ID para testar também bloqueios de titularidade, reserva já encerrada ou inexistente.
-            </p>
+            <h3>Cancelar por ID</h3>
           </div>
 
           <form id="form-cancelar-manual" class="stack-form" novalidate>
             <div class="field">
-              <label for="cancelar-id-reserva">ID da Reserva (<code>p_id_reserva</code>)</label>
-              <input type="number" id="cancelar-id-reserva" placeholder="Ex.: 13170" required />
+              <label for="cancelar-id-reserva">ID da Reserva</label>
+              <input type="number" id="cancelar-id-reserva" placeholder="Ex.: 13154" />
             </div>
 
             <div class="field">
-              <label for="cancelar-id-usuario">Usuário Solicitante (<code>p_id_usuario</code>)</label>
+              <label for="cancelar-id-usuario">Usuário Solicitante</label>
               <select id="cancelar-id-usuario"></select>
-              <small class="field-hint">O PostgreSQL exige que o solicitante seja o titular da reserva.</small>
             </div>
 
-            <button type="submit" class="btn btn-danger btn-block">
-              Executar <code>cancelar_reserva(...)</code>
-            </button>
+            <button type="submit" class="btn btn-danger btn-block">Cancelar Reserva</button>
           </form>
         </aside>
       </div>
     </section>
 
-    <!-- ==========================================================
-         ABA 4 — RELATÓRIO DE OCUPAÇÃO MENSAL (mv_ocupacao_mensal + taxa_ocupacao)
-         ========================================================== -->
+    <!-- Aba 4: Ocupação Mensal -->
     <section id="tab-ocupacao" class="tab-panel">
-      <div class="card filter-card">
-        <div class="card-header-inline">
-          <div>
-            <h2>Relatório Mensal de Ocupação por Sala e Laboratório</h2>
-            <p class="muted">
-              Consulta pré-agregada em <code>mv_ocupacao_mensal</code> (base de <strong>14h úteis/dia</strong>, das 08:00 às 22:00, incluindo salas ociosas com <code>0.00%</code> via <code>CROSS JOIN</code> + <code>LEFT JOIN</code>).
-            </p>
-          </div>
-        </div>
-
-        <form id="form-filtro-ocupacao" class="filter-bar" novalidate>
-          <div class="field">
-            <label for="ocupacao-mes-select">Mês Apurado (<code>YYYY-MM</code>)</label>
-            <select id="ocupacao-mes-select"></select>
-          </div>
-
-          <div class="field">
-            <label for="ocupacao-tipo-select">Categoria de Espaço</label>
-            <select id="ocupacao-tipo-select">
-              <option value="">Todas (Salas + Laboratórios)</option>
-              <option value="SALA">Apenas SALA</option>
-              <option value="LABORATORIO">Apenas LABORATORIO</option>
-            </select>
-          </div>
-
-          <div class="field field-action">
-            <button type="submit" class="btn btn-primary">Atualizar Relatório</button>
-          </div>
-        </form>
-      </div>
-
-      <!-- KPIs Consolidados do Mês -->
-      <div id="ocupacao-kpi-grid" class="kpi-grid"></div>
-
       <div class="two-col-ocupacao">
-        <!-- Tabela + Barras Visuais da Materialized View -->
         <div class="card">
-          <div class="section-title-row">
-            <h3>Retrato da Materialized View (<code>mv_ocupacao_mensal</code>)</h3>
-            <span id="ocupacao-mes-badge" class="badge badge-info">-</span>
-          </div>
+          <h2>Ocupação por Sala no Mês</h2>
 
-          <div class="table-wrapper">
+          <form id="form-filtro-ocupacao" class="filter-bar" novalidate>
+            <div class="field">
+              <label for="ocupacao-mes-select">Mês</label>
+              <select id="ocupacao-mes-select"></select>
+            </div>
+
+            <div class="field">
+              <label for="ocupacao-tipo-select">Tipo de Espaço</label>
+              <select id="ocupacao-tipo-select">
+                <option value="">Todos</option>
+                <option value="SALA">Sala</option>
+                <option value="LABORATORIO">Laboratório</option>
+              </select>
+            </div>
+
+            <div class="field field-action">
+              <button type="submit" class="btn btn-primary">Consultar</button>
+            </div>
+          </form>
+
+          <div class="table-wrapper" style="margin-top: 1rem;">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>#</th>
-                  <th>Espaço</th>
+                  <th>Sala</th>
                   <th>Tipo</th>
-                  <th>Cap.</th>
+                  <th>Capacidade</th>
                   <th>Reservas</th>
                   <th>Horas (Ocup. / Disp.)</th>
                   <th>Taxa de Ocupação</th>
-                  <th class="text-right">Tempo Real</th>
                 </tr>
               </thead>
               <tbody id="ocupacao-table-body">
                 <tr>
-                  <td colspan="8" class="empty-cell">Selecione um mês para visualizar o relatório.</td>
+                  <td colspan="6" class="empty-cell">Selecione um mês para visualizar o relatório.</td>
                 </tr>
               </tbody>
             </table>
           </div>
         </div>
 
-        <!-- Comparador com a Function taxa_ocupacao(id_sala, mes) -->
         <aside class="card">
           <div class="card-header">
-            <span class="badge badge-neutral">Comparativo MV vs. Function</span>
-            <h3>Cálculo em Tempo Real (<code>taxa_ocupacao</code>)</h3>
-            <p class="muted">
-              Enquanto <code>mv_ocupacao_mensal</code> guarda um retrato físico em disco, a function <code>taxa_ocupacao(id_sala, mes)</code> calcula o percentual ao vivo sobre as reservas atuais (inclusive para meses recém-reservados).
-            </p>
+            <h3>Consulta Individual de Taxa</h3>
           </div>
 
           <form id="form-taxa-realtime" class="stack-form" novalidate>
             <div class="field">
-              <label for="realtime-sala-select">Sala ou Laboratório</label>
+              <label for="realtime-sala-select">Sala / Laboratório</label>
               <select id="realtime-sala-select"></select>
             </div>
 
             <div class="field">
-              <label for="realtime-mes-input">Mês (<code>YYYY-MM</code> — editável p/ testar validação)</label>
-              <input type="text" id="realtime-mes-input" placeholder="Ex.: 2026-12" />
+              <label for="realtime-mes-input">Mês (AAAA-MM)</label>
+              <input type="text" id="realtime-mes-input" placeholder="Ex.: 2026-11" />
             </div>
 
-            <button type="submit" class="btn btn-outline btn-block">
-              Calcular <code>taxa_ocupacao(...)</code>
-            </button>
+            <button type="submit" class="btn btn-outline btn-block">Calcular Taxa</button>
           </form>
 
           <div id="realtime-result-box" class="realtime-result hidden"></div>
@@ -475,16 +326,14 @@
     </section>
   </main>
 
-  <!-- Gaveta Retrátil Inferior: Console de Inspeção SQL (Role app_reservas) -->
-  <aside id="sql-drawer" class="sql-drawer hidden" aria-label="Console de comandos SQL executados">
+  <aside id="sql-drawer" class="sql-drawer hidden" aria-label="Console de comandos SQL">
     <div class="sql-drawer-header">
       <div class="sql-drawer-title">
         <span class="sql-dot"></span>
-        <strong>Console SQL Puro Executado no PostgreSQL</strong>
-        <span class="sql-role-tag">Role: <code>app_reservas</code> • Driver: <code>psycopg2</code> (Sem ORM)</span>
+        <strong>Console SQL</strong>
       </div>
       <div class="sql-drawer-actions">
-        <button type="button" id="clear-sql-log" class="btn-ghost-sm">Limpar histórico</button>
+        <button type="button" id="clear-sql-log" class="btn-ghost-sm">Limpar</button>
         <button type="button" id="close-sql-drawer" class="btn-ghost-sm">Fechar ✕</button>
       </div>
     </div>
@@ -493,6 +342,6 @@
     </div>
   </aside>
 
-  <script type="module" src="/static/js/app.js"></script>
+  <script type="module" src="/static/js/app.js?v=6"></script>
 </body>
 </html>

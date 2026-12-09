@@ -250,7 +250,7 @@ def criar_nova_reserva(payload: CriarReservaRequest) -> dict[str, Any]:
     return {
         "dados": {
             "id_reserva": id_reserva,
-            "mensagem": f"Reserva #{id_reserva} criada e auditada com sucesso no PostgreSQL.",
+            "mensagem": f"Reserva #{id_reserva} criada com sucesso.",
         },
         "meta_sql": meta_sql,
     }
@@ -385,7 +385,7 @@ def cancelar_reserva_existente(
     return {
         "dados": {
             "id_reserva": id_reserva,
-            "mensagem": f"Reserva #{id_reserva} cancelada logicamente e registrada em log_reserva.",
+            "mensagem": f"Reserva #{id_reserva} cancelada com sucesso.",
         },
         "meta_sql": meta_sql,
     }
@@ -485,4 +485,7 @@ if STATIC_DIR.exists():
 
 @app.get("/", include_in_schema=False)
 def pagina_inicial() -> FileResponse:
-    return FileResponse(STATIC_DIR / "index.html")
+    return FileResponse(
+        STATIC_DIR / "index.html",
+        headers={"Cache-Control": "no-cache, no-store, must-revalidate"},
+    )

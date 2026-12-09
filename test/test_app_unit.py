@@ -103,11 +103,14 @@ def test_frontend_estatico_completo() -> None:
     client = TestClient(app)
     r_index = client.get("/")
     assert r_index.status_code == 200
+    assert "Sistema de Reserva de Salas e Laboratórios" in r_index.text
+    assert "tab-agenda" in r_index.text
+    assert "tab-criar" in r_index.text
+    assert "tab-cancelar" in r_index.text
+    assert "tab-ocupacao" in r_index.text
+    assert "Apoio à Avaliação Oral" not in r_index.text
+    assert "Testar Regras de Negócio" not in r_index.text
     assert "Console SQL" in r_index.text
-    assert "v_agenda_dia" in r_index.text
-    assert "criar_reserva" in r_index.text
-    assert "cancelar_reserva" in r_index.text
-    assert "mv_ocupacao_mensal" in r_index.text
 
     assert client.get("/static/css/styles.css").status_code == 200
     assert client.get("/static/js/api.js").status_code == 200
