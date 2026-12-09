@@ -3,7 +3,7 @@ import {
   PostgresApiError,
   registrarObservadorSql,
   requisitarApi,
-} from "./api.js?v=3";
+} from "./api.js?v=4";
 
 const estado = {
   hojeSp: obterDataLocalIso(0),
@@ -527,10 +527,40 @@ async function consultarTaxaIndividual(idSala, mes) {
 }
 
 // ============================================================
+// Tema Visual (Anime / Clássico)
+// ============================================================
+
+function inicializarTema() {
+  const chaveStorage = "reservas_tema";
+  const btn = document.getElementById("toggle-theme-btn");
+  const label = document.getElementById("theme-btn-label");
+
+  const aplicarTema = (tema) => {
+    const ehAnime = tema !== "classico";
+    document.body.classList.toggle("theme-anime", ehAnime);
+    if (label) {
+      label.textContent = ehAnime ? "Tema: Anime" : "Tema: Clássico";
+    }
+  };
+
+  let temaAtual = localStorage.getItem(chaveStorage) || "anime";
+  aplicarTema(temaAtual);
+
+  if (btn) {
+    btn.addEventListener("click", () => {
+      temaAtual = temaAtual === "classico" ? "anime" : "classico";
+      localStorage.setItem(chaveStorage, temaAtual);
+      aplicarTema(temaAtual);
+    });
+  }
+}
+
+// ============================================================
 // Inicialização
 // ============================================================
 
 async function inicializarAplicacao() {
+  inicializarTema();
   inicializarConsoleSql();
   inicializarAbas();
 
